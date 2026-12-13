@@ -4,11 +4,17 @@
 //
 // Everything here works on the radsecproxy service only: service control is
 // restricted to /etc/init.d/radsecproxy, and files are only read when they are
-// referenced by an Include option of the radsecproxy UCI configuration.
+// referenced by the radsecproxy UCI configuration or are stored in the
+// certificate directories managed here. Private key contents are never
+// returned.
+//
+// Certificate files are uploaded through cgi-io to one fixed temporary file
+// and then moved by importFile() to CERT_DIR or KEY_DIR, depending on their
+// contents. LuCI sessions thus need no file access to those directories.
 
 'use strict';
 
-import { access, stat, readfile, writefile, mkdir, chmod, glob, popen } from 'fs';
+import { access, stat, readfile, writefile, mkdir, chmod, glob, popen, lsdir, unlink } from 'fs';
 import { cursor } from 'uci';
 import { connect } from 'ubus';
 import { init_enabled, init_action } from 'luci.sys';
@@ -19,6 +25,14 @@ const UCI_FILE = '/etc/config/radsecproxy';
 const GENERATED_CONF = '/var/etc/radsecproxy.conf';
 const BACKUP_DIR = '/etc/radsecproxy/backup';
 const BACKUP_FILE = `${BACKUP_DIR}/radsecproxy.uci.orig`;
+const BASE_DIR = '/etc/radsecproxy';
+const CERT_DIR = `${BASE_DIR}/certs`;
+const KEY_DIR = `${BASE_DIR}/private`;
+const UPLOAD_FILE = '/tmp/radsecproxy-upload';
+const UPLOAD_MAX_BYTES = 1048576;
+const FILE_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+const TLS_FILE_OPTIONS = [ 'CACertificateFile', 'certificateFile', 'certificateKeyFile' ];
+const MAX_CERTS_PER_FILE = 32;
 
 const INCLUDE_MAX_FILES = 16;
 const INCLUDE_MAX_BYTES = 65536;
@@ -43,6 +57,158 @@ function readLimited(path, limit) {
 		return { content: substr(data, 0, limit), truncated: true };
 
 	return { content: data, truncated: false };
+}
+
+function shellquote(s) {
+	return `'${replace(s, "'", "'\\''")}'`;
+}
+
+// Run a shell command; stderr is discarded.
+function run(cmd) {
+	const p = popen(`${cmd} 2>/dev/null`, 'r');
+
+	if (!p)
+		return { out: '', code: -1 };
+
+	const out = p.read('all') ?? '';
+	const code = p.close();
+
+	return { out, code };
+}
+
+// Create a directory with an explicit mode; rpcd runs with umask 077.
+function ensureDir(path, mode) {
+	if (!stat(path)) {
+		mkdir(path);
+		chmod(path, mode);
+	}
+}
+
+// What a PEM file contains, judged from its armour lines.
+function classify(path) {
+	const data = readfile(path, UPLOAD_MAX_BYTES) ?? '';
+	const certs = length(match(data, /-----BEGIN CERTIFICATE-----/g) ?? []);
+	const crls = length(match(data, /-----BEGIN X509 CRL-----/g) ?? []);
+	const key = match(data, /-----BEGIN (RSA |EC |DSA |ENCRYPTED )?PRIVATE KEY-----/);
+
+	if (key)
+		return { kind: 'key', encrypted: key[1] == 'ENCRYPTED ' || index(data, 'Proc-Type: 4,ENCRYPTED') >= 0 };
+
+	if (certs > 0)
+		return { kind: 'cert', count: certs, crls };
+
+	if (crls > 0)
+		return { kind: 'crl', crls };
+
+	return { kind: 'unknown' };
+}
+
+// Details of the n-th certificate (1-based) of a PEM file.
+function certDetails(path, n) {
+	const extract = `awk -v n=${n} '/-----BEGIN CERTIFICATE-----/{c++} c==n{print} c==n && /-----END CERTIFICATE-----/{exit}' ${shellquote(path)}`;
+	const r = run(`${extract} | openssl x509 -noout -nameopt RFC2253 -subject -issuer -dateopt iso_8601 -startdate -enddate -serial -fingerprint -sha256`);
+
+	if (r.code != 0)
+		return { error: 'Unable to parse the certificate' };
+
+	const info = {};
+
+	for (let line in split(r.out, '\n')) {
+		const m = match(line, /^([A-Za-z0-9 ]+?)=(.*)$/);
+
+		if (!m)
+			continue;
+
+		switch (m[1]) {
+		case 'subject': info.subject = m[2]; break;
+		case 'issuer': info.issuer = m[2]; break;
+		case 'notBefore': info.not_before = m[2]; break;
+		case 'notAfter': info.not_after = m[2]; break;
+		case 'serial': info.serial = m[2]; break;
+		case 'sha256 Fingerprint': info.fingerprint = m[2]; break;
+		}
+	}
+
+	const pk = run(`${extract} | openssl x509 -noout -pubkey | sha256sum`);
+	info.pubkey = (pk.code == 0) ? substr(pk.out, 0, 64) : null;
+
+	return info;
+}
+
+// Details of a private key, without its contents.
+function keyDetails(path, encrypted) {
+	if (encrypted)
+		return { encrypted: true };
+
+	const q = shellquote(path);
+	const text = run(`openssl pkey -in ${q} -passin pass: -noout -text | head -n 1`);
+
+	if (text.code != 0)
+		return { error: 'Unable to parse the private key' };
+
+	const pk = run(`openssl pkey -in ${q} -passin pass: -pubout | sha256sum`);
+
+	return {
+		encrypted: false,
+		description: trim(text.out),
+		pubkey: (pk.code == 0) ? substr(pk.out, 0, 64) : null
+	};
+}
+
+// Inspect a certificate, CRL or key file.
+function inspect(path) {
+	const info = fileInfo(path);
+
+	if (info.type != 'file')
+		return info;
+
+	const c = classify(path);
+	info.kind = c.kind;
+
+	if (c.kind == 'cert') {
+		info.crls = c.crls;
+		info.certs = [];
+
+		for (let i = 1; i <= c.count && i <= MAX_CERTS_PER_FILE; i++)
+			push(info.certs, certDetails(path, i));
+
+		info.certs_truncated = c.count > MAX_CERTS_PER_FILE;
+	}
+	else if (c.kind == 'key') {
+		info.key = keyDetails(path, c.encrypted);
+	}
+	else if (c.kind == 'crl') {
+		info.crls = c.crls;
+	}
+
+	return info;
+}
+
+// Files referenced by the tls blocks of the committed UCI configuration.
+function tlsReferences() {
+	const uci = cursor();
+	const refs = [];
+
+	uci.load('radsecproxy');
+	uci.foreach('radsecproxy', 'tls', (s) => {
+		for (let opt in TLS_FILE_OPTIONS) {
+			let value = s[opt];
+
+			if (value == null || value == '')
+				value = s[lc(opt)];
+
+			if (value != null && value != '')
+				push(refs, { block: s.name, option: opt, path: value });
+		}
+	});
+
+	return refs;
+}
+
+function isManagedPath(path) {
+	const m = match(path, /^(.*)\/([^\/]+)$/);
+
+	return m != null && (m[1] == CERT_DIR || m[1] == KEY_DIR) && match(m[2], FILE_NAME_RE) != null;
 }
 
 function serviceInstance() {
@@ -207,9 +373,9 @@ const methods = {
 				return { created: false, error: 'No configuration file to back up' };
 
 			// rpcd runs with umask 077, so set the modes explicitly.
-			if (!stat('/etc/radsecproxy')) {
-				mkdir('/etc/radsecproxy');
-				chmod('/etc/radsecproxy', 0o755);
+			if (!stat(BASE_DIR)) {
+				mkdir(BASE_DIR);
+				chmod(BASE_DIR, 0o755);
 			}
 
 			if (!stat(BACKUP_DIR)) {
@@ -223,6 +389,145 @@ const methods = {
 			chmod(BACKUP_FILE, 0o600);
 
 			return { created: true, backup: fileInfo(BACKUP_FILE) };
+		}
+	},
+
+	// Files in the managed directories and files referenced by tls blocks,
+	// with certificate details, key/certificate matching data and usage.
+	getCertificates: {
+		call: function() {
+			const refs = tlsReferences();
+			const files = [];
+			const seen = {};
+
+			for (let dir in [ CERT_DIR, KEY_DIR ]) {
+				for (let name in sort(lsdir(dir) ?? [])) {
+					const path = `${dir}/${name}`;
+					const info = inspect(path);
+
+					info.name = name;
+					info.managed = true;
+					info.location = (dir == CERT_DIR) ? 'certs' : 'private';
+					push(files, info);
+					seen[path] = true;
+				}
+			}
+
+			for (let ref in refs) {
+				if (seen[ref.path])
+					continue;
+
+				const info = inspect(ref.path);
+				info.managed = false;
+				push(files, info);
+				seen[ref.path] = true;
+			}
+
+			for (let f in files)
+				f.used_by = map(filter(refs, r => r.path == f.path), r => ({ block: r.block, option: r.option }));
+
+			return { cert_dir: CERT_DIR, key_dir: KEY_DIR, upload_file: UPLOAD_FILE, files };
+		}
+	},
+
+	// Move the uploaded file to CERT_DIR (certificates, CRLs) or KEY_DIR
+	// (private keys) under the given name. Without overwrite, an existing
+	// file is reported and the upload is kept for a second call.
+	importFile: {
+		args: { name: 'name', overwrite: false },
+		call: function(request) {
+			const name = request.args.name;
+			const upload = stat(UPLOAD_FILE);
+
+			if (!upload || upload.type != 'file')
+				return { error: 'No uploaded file' };
+
+			if (type(name) != 'string' || !match(name, FILE_NAME_RE)) {
+				unlink(UPLOAD_FILE);
+				return { error: 'Invalid file name' };
+			}
+
+			if (upload.size > UPLOAD_MAX_BYTES) {
+				unlink(UPLOAD_FILE);
+				return { error: 'The file is too large' };
+			}
+
+			const info = inspect(UPLOAD_FILE);
+			let dir, mode;
+
+			if (info.kind == 'key') {
+				if (info.key?.error) {
+					unlink(UPLOAD_FILE);
+					return { error: 'The private key could not be read' };
+				}
+
+				dir = KEY_DIR;
+				mode = 0o600;
+			}
+			else if (info.kind == 'cert' || info.kind == 'crl') {
+				if (length(filter(info.certs ?? [], c => c.error))) {
+					unlink(UPLOAD_FILE);
+					return { error: 'A certificate in the file could not be read' };
+				}
+
+				dir = CERT_DIR;
+				mode = 0o644;
+			}
+			else {
+				unlink(UPLOAD_FILE);
+				return { error: 'Not a PEM certificate, CRL or private key' };
+			}
+
+			const dest = `${dir}/${name}`;
+
+			if (stat(dest) && !request.args.overwrite)
+				return { exists: true, path: dest, kind: info.kind };
+
+			ensureDir(BASE_DIR, 0o755);
+			ensureDir(CERT_DIR, 0o755);
+			ensureDir(KEY_DIR, 0o700);
+
+			const data = readfile(UPLOAD_FILE);
+			unlink(UPLOAD_FILE);
+
+			if (data == null || !writefile(dest, data))
+				return { error: 'Unable to store the file' };
+
+			chmod(dest, mode);
+
+			return { path: dest, kind: info.kind };
+		}
+	},
+
+	// Drop a pending upload (e.g. when the user does not want to overwrite).
+	discardUpload: {
+		call: function() {
+			if (stat(UPLOAD_FILE))
+				unlink(UPLOAD_FILE);
+
+			return { result: true };
+		}
+	},
+
+	// Delete a file from the managed directories, unless a tls block of the
+	// committed configuration refers to it.
+	removeFile: {
+		args: { path: 'path' },
+		call: function(request) {
+			const path = request.args.path;
+
+			if (type(path) != 'string' || !isManagedPath(path))
+				return { error: 'Not a managed certificate or key file' };
+
+			const users = filter(tlsReferences(), r => r.path == path);
+
+			if (length(users))
+				return { error: 'The file is in use', used_by: users };
+
+			if (stat(path)?.type != 'file')
+				return { error: 'No such file' };
+
+			return { result: !!unlink(path) };
 		}
 	}
 };

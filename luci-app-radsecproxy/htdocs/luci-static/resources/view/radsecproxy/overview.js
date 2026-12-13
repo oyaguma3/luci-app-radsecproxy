@@ -69,7 +69,8 @@ return common.RadsecView.extend({
 			common.callGetStatus(),
 			common.callGetIncludes(),
 			common.callGetGenerated(),
-			uci.load('radsecproxy').then(() => uci.changes())
+			uci.load('radsecproxy').then(() => uci.changes()),
+			L.resolveDefault(common.callGetCertificates(), { files: [] })
 		]);
 	},
 
@@ -288,6 +289,33 @@ return common.RadsecView.extend({
 		return nodes;
 	},
 
+	/* --- Certificates -------------------------------------------------- */
+
+	/* Warn about expired or expiring certificates used by tls blocks. */
+	renderCertWarnings(certs) {
+		const usage = common.tlsFileUsage();
+		const items = [];
+
+		for (const f of certs?.files ?? []) {
+			if (f.kind !== 'cert' || !(usage[f.path] || f.used_by?.length))
+				continue;
+
+			const st = common.fileExpiry(f);
+
+			if (st.key === 'expired' || st.key === 'expiring')
+				items.push(E('li', {}, [ '%s (%s): %s'.format(f.path, st.cert?.subject ?? '?', common.expiryText(st)) ]));
+		}
+
+		if (!items.length)
+			return E([]);
+
+		return E('div', { 'class': 'alert-message warning' }, [
+			E('p', {}, [ _('Certificates used by TLS blocks have expired or expire soon:') ]),
+			E('ul', {}, items),
+			E('p', {}, [ _('Replace them on the Certificates page, then restart radsecproxy.') ])
+		]);
+	},
+
 	/* --- Values changed by shell expansion ----------------------------- */
 
 	renderExpanded(generated, changes) {
@@ -362,7 +390,7 @@ return common.RadsecView.extend({
 		return nodes;
 	},
 
-	render([ status, includes, generated, changes ]) {
+	render([ status, includes, generated, changes, certs ]) {
 		if (!status?.installed)
 			return E('div', { 'class': 'alert-message error' }, [ _('radsecproxy is not installed.') ]);
 
@@ -374,7 +402,8 @@ return common.RadsecView.extend({
 
 			E('div', { 'class': 'cbi-section' }, [
 				E('h3', {}, [ _('Service') ]),
-				E('div', { 'id': 'radsecproxy-status' }, this.renderStatus(status))
+				E('div', { 'id': 'radsecproxy-status' }, this.renderStatus(status)),
+				this.renderCertWarnings(certs)
 			]),
 
 			E('div', { 'class': 'cbi-section' }, [

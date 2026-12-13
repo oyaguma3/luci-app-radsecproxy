@@ -3,13 +3,17 @@
 		"description": "Grant access to radsecproxy configuration",
 		"read": {
 			"ubus": {
-				"luci.radsecproxy": [ "getStatus", "validate", "getIncludes", "getGenerated" ]
+				"luci.radsecproxy": [ "getStatus", "validate", "getIncludes", "getGenerated", "getCertificates" ]
 			},
 			"uci": [ "radsecproxy" ]
 		},
 		"write": {
+			"cgi-io": [ "upload" ],
+			"file": {
+				"/tmp/radsecproxy-upload": [ "write" ]
+			},
 			"ubus": {
-				"luci.radsecproxy": [ "setService", "backup" ]
+				"luci.radsecproxy": [ "setService", "backup", "importFile", "discardUpload", "removeFile" ]
 			},
 			"uci": [ "radsecproxy" ]
 		}

@@ -93,6 +93,28 @@ const callGetGenerated = rpc.declare({
 	method: 'getGenerated'
 });
 
+const callGetCertificates = rpc.declare({
+	object: 'luci.radsecproxy',
+	method: 'getCertificates'
+});
+
+const callImportFile = rpc.declare({
+	object: 'luci.radsecproxy',
+	method: 'importFile',
+	params: [ 'name', 'overwrite' ]
+});
+
+const callDiscardUpload = rpc.declare({
+	object: 'luci.radsecproxy',
+	method: 'discardUpload'
+});
+
+const callRemoveFile = rpc.declare({
+	object: 'luci.radsecproxy',
+	method: 'removeFile',
+	params: [ 'path' ]
+});
+
 const callBackup = rpc.declare({
 	object: 'luci.radsecproxy',
 	method: 'backup'
@@ -340,6 +362,81 @@ function findExpandedValues(generatedContent) {
 	return found;
 }
 
+/* Days before expiry from which a certificate is reported as expiring. */
+const EXPIRY_WARN_DAYS = 30;
+
+const TLS_FILE_OPTIONS = [ 'CACertificateFile', 'certificateFile', 'certificateKeyFile' ];
+
+/* The value of an option in the spelling the init script reads. */
+function effectiveValue(s, opt) {
+	return !isEmpty(s[opt]) ? s[opt] : s[opt.toLowerCase()];
+}
+
+/*
+ * Expiry state of a certificate from its notAfter ("2026-12-23 15:21:40Z").
+ * key is one of 'expired', 'expiring', 'valid' or 'unknown'.
+ */
+function expiryState(notAfter) {
+	const t = Date.parse(String(notAfter ?? '').replace(' ', 'T'));
+
+	if (isNaN(t))
+		return { key: 'unknown', days: null, date: null };
+
+	const days = Math.floor((t - Date.now()) / 86400000);
+	const date = new Date(t);
+
+	if (t <= Date.now())
+		return { key: 'expired', days, date };
+
+	return { key: (days < EXPIRY_WARN_DAYS) ? 'expiring' : 'valid', days, date };
+}
+
+/* The earliest expiry among the certificates of a file. */
+function fileExpiry(file) {
+	let first = null;
+
+	for (const c of file?.certs ?? []) {
+		const st = expiryState(c.not_after);
+
+		if (st.key !== 'unknown' && (first == null || st.date < first.date))
+			first = Object.assign(st, { cert: c });
+	}
+
+	return first ?? { key: 'unknown', days: null, date: null };
+}
+
+/* Human readable expiry text. */
+function expiryText(st) {
+	switch (st.key) {
+	case 'expired':
+		return _('Expired on %s').format(st.date.toLocaleDateString());
+	case 'expiring':
+		return _('Expires in %d days (%s)').format(st.days, st.date.toLocaleDateString());
+	case 'valid':
+		return st.date.toLocaleDateString();
+	default:
+		return '-';
+	}
+}
+
+/*
+ * Files used by tls blocks in the loaded (possibly unsaved) configuration:
+ * path -> [ { block, option } ].
+ */
+function tlsFileUsage() {
+	const usage = {};
+
+	for (const s of uci.sections('radsecproxy', 'tls'))
+		for (const opt of TLS_FILE_OPTIONS) {
+			const path = effectiveValue(s, opt);
+
+			if (!isEmpty(path))
+				(usage[path] ??= []).push({ block: s.name, option: opt });
+		}
+
+	return usage;
+}
+
 /* Values of the Include option of a section, in the spelling the init reads. */
 function includeValues(s) {
 	const v = !isEmpty(s.Include) ? s.Include : s.include;
@@ -389,6 +486,17 @@ return baseclass.extend({
 	callValidate,
 	callGetIncludes,
 	callGetGenerated,
+	callGetCertificates,
+	callImportFile,
+	callDiscardUpload,
+	callRemoveFile,
+	EXPIRY_WARN_DAYS,
+	TLS_FILE_OPTIONS,
+	effectiveValue,
+	expiryState,
+	fileExpiry,
+	expiryText,
+	tlsFileUsage,
 	backupOnce,
 	findExpandedValues,
 	analyseConfig,

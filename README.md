@@ -15,6 +15,10 @@ on OpenWrt.
 - Existing configurations are respected: files pulled in with `Include` are
   shown read-only and never converted, options this interface does not edit
   are kept, and only the options you change are rewritten.
+- Certificates page: upload PEM certificates, CRLs and private keys (stored in
+  `/etc/radsecproxy/certs` and the root-only `/etc/radsecproxy/private`), see
+  expiry dates and which TLS block uses each file, check that keys match
+  certificates, and delete unused files. Private keys are never displayed.
 - Before the first save, the original `/etc/config/radsecproxy` is backed up
   to `/etc/radsecproxy/backup/radsecproxy.uci.orig`, because saving from LuCI
   removes comments.
