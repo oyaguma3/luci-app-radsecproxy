@@ -1,0 +1,71 @@
+name: Release
+
+# Pushing a tag vX.Y.Z builds the packages with the OpenWrt 25.12 SDK and
+# publishes them as a GitHub release. Running the workflow by hand builds the
+# packages and keeps them as a workflow artifact only (no release).
+
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # The packages are architecture independent; one SDK is enough.
+  SDK_ARCH: x86_64-25.12.6
+
+jobs:
+  release:
+    name: Build and release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Check that the tag matches the package version
+        id: version
+        run: |
+          version=$(sed -n 's/^PKG_VERSION:=//p' luci-app-radsecproxy/Makefile)
+          release=$(sed -n 's/^PKG_RELEASE:=//p' luci-app-radsecproxy/Makefile)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match PKG_VERSION $version"
+            exit 1
+          fi
+
+      - name: Build with the OpenWrt SDK
+        uses: openwrt/gh-action-sdk@v11
+        env:
+          ARCH: ${{ env.SDK_ARCH }}
+          PACKAGES: luci-app-radsecproxy
+
+      - name: Collect packages
+        run: |
+          mkdir dist
+          cp bin/packages/x86_64/action/*.apk dist/
+          ls dist/luci-app-radsecproxy-*.apk dist/luci-i18n-radsecproxy-ja-*.apk
+          (cd dist && sha256sum *.apk > SHA256SUMS)
+          cat dist/SHA256SUMS
+
+      - name: Keep packages as an artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: luci-app-radsecproxy-${{ steps.version.outputs.version }}-r${{ steps.version.outputs.release }}
+          path: dist/
+          if-no-files-found: error
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=
+          case "$GITHUB_REF_NAME" in v0.*) prerelease=--prerelease ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "$GITHUB_REF_NAME" \
+            --notes "Built with the OpenWrt ${SDK_ARCH#x86_64-} SDK. The packages are architecture independent and unsigned; install them with \`apk add --allow-untrusted\`. See the README for details." \
+            $prerelease

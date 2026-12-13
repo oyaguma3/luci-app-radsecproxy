@@ -93,7 +93,9 @@ return baseclass.extend({
 		o.modalonly = true;
 
 		o = common.option(s, 'advanced', form.Value, 'AddTTL', _('Add TTL'),
-			_('Overrides the global setting for messages sent to this %s (1-255).').format(kind));
+			(kind === 'client')
+				? _('Overrides the global setting for messages sent to this client (1-255).')
+				: _('Overrides the global setting for messages sent to this server (1-255).'));
 		o.datatype = 'range(1,255)';
 		o.modalonly = true;
 

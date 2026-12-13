@@ -1,0 +1,1311 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8"
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:111
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:86
+msgid "\"IPv4 only\" and \"IPv6 only\" cannot both be on."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:66
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:91
+msgid "%d CRLs"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:35
+msgid "%d rules"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:275
+msgid "%s (%d bytes)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:130
+msgid "%s (generated at %s)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:270
+msgid "%s (not shown)"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/common.js:200
+#: htdocs/luci-static/resources/radsecproxy/common.js:638
+msgid "%s (unrecognised value)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:377
+msgid "%s section"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:369
+msgid "%s: \"%s\" (expected \"%s\" or \"%s\")"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:368
+msgid "%s: \"%s\" (expected \"%s\")"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:191
+msgid "(no output)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:38
+msgid "1 - Serious errors only"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:39
+msgid "2 - Errors, warnings and some information"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:42
+msgid "5 - Everything"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:49
+msgid ""
+"<code>attribute:/regex/replacement/</code>, e.g. <code>1:/^(.*)@local$/"
+"\\1@example.com/</code>."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:54
+msgid ""
+"<code>attribute:value</code>. A value starting with a digit is taken as a "
+"number. Values cannot contain single quotes here, so the quote prefix that "
+"forces a string cannot be used."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/realms.js:25
+msgid ""
+"<code>example.com</code> matches the part after @ exactly (ignoring case); "
+"<code>*</code> matches everything; a name starting with / is a regular "
+"expression on the whole User-Name, e.g. <code>/@example\\.com$/</code>."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:59
+msgid "<code>vendor:subattribute:value</code>."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:44
+msgid ""
+"<code>vendor</code> or <code>vendor:subattribute</code>, e.g. <code>311:16</"
+"code>."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:22
+msgid ""
+"A certificate or CA file could not be read. Check the file paths in the TLS "
+"settings."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/clients.js:21
+msgid ""
+"A descriptive name, or the client address, prefix or host name when no host "
+"is set."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/servers.js:21
+msgid ""
+"A descriptive name, or the server address or host name when no host is set."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:128
+msgid "A file named \"%s\" already exists. Replace it?"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:18
+msgid ""
+"A file referenced by an Include option does not exist. See \"External "
+"configuration files\" below."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:309
+msgid ""
+"A file used by a TLS block cannot be deleted. Certificates expiring within "
+"%d days are highlighted."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/common.js:525
+msgid "A name is required."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:30
+msgid ""
+"A realm refers to a server name that is not defined. Check the realm and "
+"server settings."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:45
+msgid ""
+"A syslog URL such as <code>x-syslog:///LOG_LOCAL0</code> or a file URL such "
+"as <code>file:///tmp/radsecproxy.log</code>. Note that the OpenWrt service "
+"runs radsecproxy in the foreground (<code>-f</code>), and the radsecproxy "
+"documentation states that this option is ignored in that case. By default, "
+"messages go to syslog with the daemon facility."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/realms.js:36
+msgid "Accounting response"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/realms.js:31
+msgid "Accounting servers"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:95
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:91
+msgid "Add TTL"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:53
+msgid "Add attribute"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:58
+msgid "Add vendor attribute"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:67
+msgid ""
+"Additional checks on the peer certificate, e.g. <code>CN:/^radius\\."
+"example\\.com$/</code> or <code>SubjectAltName:DNS:/\\.example\\.com$/</"
+"code>. All must match."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:53
+msgid ""
+"Address and port to accept %s connections on, e.g. <code>*:%s</code>, "
+"<code>192.0.2.1</code> or <code>[2001:db8::1]:%s</code>. Without this "
+"option, radsecproxy listens on the default port if any client uses this "
+"transport."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:34
+msgid ""
+"Address or host name of the server, optionally with <code>:port</code>. "
+"Enclose IPv6 addresses in brackets. Without a host, the block name is used."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:33
+msgid ""
+"Address, prefix (address/length) or host name of the client. Enclose IPv6 "
+"addresses in brackets. Without a host, the block name is used."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:129
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:29
+msgid "Advanced"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:382
+msgid "All settings can be edited in this interface."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/common.js:534
+msgid "Another %s block already uses this name."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:39
+msgid "Attribute number, e.g. <code>25</code>."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:128
+msgid "Autostart"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:245
+msgid ""
+"Blocks in the external files are read before the blocks defined here. Realms "
+"are matched in order, so a realm in an external file (for example \"*\") can "
+"catch requests before the realms defined here."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:79
+msgid "CA cache expiry"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:275
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:69
+msgid "CA certificate directory"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:22
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:48
+msgid "CA certificate file"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:49
+msgid ""
+"CA certificates (and optionally CRLs) used to verify the peer certificate. "
+"Upload files on the Certificates page."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:74
+msgid "CRL check"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:23
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:53
+msgid "Certificate file"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:61
+msgid "Certificate name check"
+msgstr ""
+
+#: root/usr/share/luci/menu.d/luci-app-radsecproxy.json:78
+msgid "Certificates"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:37
+msgid ""
+"Certificates and keys for TLS and DTLS clients and servers. A client or "
+"server without a TLS setting uses the block named <code>defaultClient</code> "
+"or <code>defaultServer</code> if defined, otherwise <code>default</code>."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:313
+msgid "Certificates used by TLS blocks have expired or expire soon:"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:96
+msgid ""
+"Change the attribute used as TTL: an attribute number, or <code>vendor:"
+"attribute</code>. Only change this if you know what you are doing."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:415
+msgid "Check configuration"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:75
+msgid ""
+"Check peer certificates against CRLs. When on, every CA must provide a CRL; "
+"radsecproxy does not download CRLs itself."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:62
+msgid ""
+"Check that the certificate CN or subjectAltName matches the host or block "
+"name."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:178
+msgid ""
+"Checked %s, generated at %s. Settings applied while the service was stopped "
+"are not included until it starts again."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:159
+msgid "Checking…"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:411
+msgid ""
+"Checks the configuration that the service generated at its last start, with "
+"\"radsecproxy -p\". This also loads the certificates and keys."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:124
+msgid "Client"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/clients.js:15
+#: root/usr/share/luci/menu.d/luci-app-radsecproxy.json:54
+msgid "Clients"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:410
+msgid "Configuration check"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:209
+msgid "Contents"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/common.js:450
+msgid "Could not back up the original configuration: %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:131
+msgid ""
+"Dedicated syslog facility for F-Ticks messages, e.g. <code>x-syslog:///"
+"LOG_LOCAL5</code>. File URLs are not supported."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/common.js:550
+#: htdocs/luci-static/resources/radsecproxy/common.js:615
+#: htdocs/luci-static/resources/radsecproxy/peer.js:58
+#: htdocs/luci-static/resources/radsecproxy/peer.js:80
+msgid "Default"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:37
+msgid "Default (2)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:115
+msgid "Default (None)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:122
+msgid "Default (VendorKeyHashed)"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:103
+#: htdocs/luci-static/resources/radsecproxy/peer.js:107
+#: htdocs/luci-static/resources/view/radsecproxy/servers.js:49
+msgid "Default (global setting)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:75
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:79
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:83
+#: htdocs/luci-static/resources/view/radsecproxy/realms.js:38
+#: htdocs/luci-static/resources/view/radsecproxy/servers.js:27
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:76
+msgid "Default (off)"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:63
+msgid "Default (on)"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:39
+msgid "Default: 1812 for UDP and TCP, 2083 for TLS and DTLS."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:56
+msgid ""
+"Default: the TLS block named <code>defaultClient</code>, otherwise "
+"<code>default</code>."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:57
+msgid ""
+"Default: the TLS block named <code>defaultServer</code>, otherwise "
+"<code>default</code>."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:199
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:201
+msgid "Delete"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:156
+msgid "Delete %s?"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:91
+msgid "Deprecated by radsecproxy; use \"Rewrite in\" instead."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:276
+msgid "Directories are not checked."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:70
+msgid ""
+"Directory to search for CA certificates and CRLs. The files need hashed "
+"symbolic links (see openssl-rehash). The CA certificate file is usually "
+"simpler."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:123
+msgid "Disable autostart"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:128
+msgid "Disabled"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:61
+msgid "Disabled (not running)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/clients.js:25
+msgid "Duplicate interval"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/servers.js:40
+msgid "Dynamic lookup"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:124
+msgid "Enable autostart"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:128
+msgid "Enabled"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:50
+msgid "Expecting \"attribute:/regex/replacement/\"."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:55
+msgid "Expecting \"attribute:value\"."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:45
+msgid "Expecting \"vendor\" or \"vendor:subattribute\"."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:60
+msgid "Expecting \"vendor:subattribute:value\"."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:103
+msgid "Expecting a number or \"vendor:attribute\"."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/clients.js:40
+msgid "Expecting a two-letter country code."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:88
+msgid "Expecting an OID such as 1.3.6.1.4.1.25178.3.1.1."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/common.js:258
+msgid "Expecting an absolute path."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/common.js:271
+msgid ""
+"Expecting an address or \"*\", optionally followed by \":port\". Enclose "
+"IPv6 addresses in brackets."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:40
+msgid "Expecting an attribute number."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:82
+msgid "Expecting an integer."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/common.js:412
+msgid "Expired on %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/common.js:414
+msgid "Expires in %d days (%s)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:420
+msgid "External configuration files"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:30
+msgid "F-Ticks"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/clients.js:37
+msgid "F-Ticks country"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/clients.js:44
+msgid "F-Ticks institution"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:126
+msgid "F-Ticks key"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:114
+msgid "F-Ticks logging of authentication events, as used in eduroam."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:113
+msgid "F-Ticks reporting"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:130
+msgid "F-Ticks syslog facility"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:208
+msgid "File"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:107
+msgid ""
+"File to write the process ID to. Usually not needed, because the OpenWrt "
+"service manager (procd) supervises the process."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/servers.js:41
+msgid ""
+"Find the server for a realm at run time: <code>naptr:service</code>, "
+"<code>srv:prefix</code>, or the full path of an executable. This block is "
+"then used as a template."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:127
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:27
+msgid "General"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:129
+msgid "Generated configuration"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:22
+#: root/usr/share/luci/menu.d/luci-app-radsecproxy.json:30
+msgid "Global Options"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:250
+msgid "Global options"
+msgstr ""
+
+#: root/usr/share/rpcd/acl.d/luci-app-radsecproxy.json:3
+msgid "Grant access to radsecproxy configuration"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:31
+msgid "Host"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:121
+msgid ""
+"How the MAC address (Calling-Station-Id) is logged. The default, "
+"VendorKeyHashed, requires a key. Consider user privacy before choosing "
+"Original, VendorHashed or FullyHashed."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:102
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:77
+msgid "IPv4 only"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:106
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:81
+msgid "IPv6 only"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/clients.js:45
+msgid "Institution to report in F-Ticks logging. Default: the client name."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:58
+msgid "Issued by %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:127
+msgid "Key for the HMAC used by VendorKeyHashed and FullyKeyHashed."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:52
+msgid "Listen (%s)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:28
+msgid "Listen and Source"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:44
+msgid "Log destination"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:36
+msgid "Log level"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:73
+#: htdocs/luci-static/resources/view/radsecproxy/servers.js:47
+msgid "Loop prevention"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:120
+msgid "MAC address in F-Ticks"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:66
+msgid "Match certificate attribute"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:84
+msgid "Matches %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/realms.js:42
+msgid ""
+"Message sent with the Access-Reject when there is no server for this realm."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:48
+msgid "Modify attribute"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/common.js:520
+#: htdocs/luci-static/resources/view/radsecproxy/clients.js:20
+#: htdocs/luci-static/resources/view/radsecproxy/servers.js:20
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:45
+msgid "Name"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:74
+msgid ""
+"Never send a request to a server that has the same name as the client it was "
+"received from. Can be overridden per server."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/servers.js:48
+msgid ""
+"Never send a request to this server if it came from a client with the same "
+"name."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:125
+#: htdocs/luci-static/resources/view/radsecproxy/realms.js:20
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:21
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:41
+msgid "New"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:223
+msgid "No TLS block is defined."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:34
+msgid ""
+"No client is configured. radsecproxy needs at least one client and one realm."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:182
+msgid "No errors were found."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:232
+msgid "No external configuration file is used. All settings are managed here."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:172
+msgid "No files stored yet."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:85
+msgid "No stored certificate matches this key"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:87
+#: htdocs/luci-static/resources/radsecproxy/peer.js:92
+msgid "None"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:258
+msgid "Not a certificate file"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:249
+msgid "Not a private key"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:239
+msgid "Not checked: the setting is not applied yet."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:131
+msgid "Not generated yet"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:63
+msgid "Not running"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:236
+msgid "Not set"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/common.js:617
+msgid "Off"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/common.js:616
+msgid "On"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:97
+msgid "Overrides the global setting for messages sent to this client (1-255)."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:98
+msgid "Overrides the global setting for messages sent to this server (1-255)."
+msgstr ""
+
+#: root/usr/share/luci/menu.d/luci-app-radsecproxy.json:22
+msgid "Overview"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:106
+msgid "PID file"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:65
+msgid "Password to decrypt the private key, if it is encrypted."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:86
+msgid "Policy OIDs"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:38
+msgid "Port"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:81
+msgid "Private key"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:73
+msgid "Private key (encrypted)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:76
+msgid "Private key (unreadable)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:24
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:58
+msgid "Private key file"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:64
+msgid "Private key password"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/clients.js:16
+msgid ""
+"RADIUS clients (NAS or other proxies) that may send requests to this proxy. "
+"A request is accepted from the first client whose host matches its source "
+"address."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/servers.js:16
+msgid ""
+"RADIUS servers or proxies that requests are forwarded to. Realms select them "
+"by name."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:323
+#: htdocs/luci-static/resources/view/radsecproxy/clients.js:13
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:19
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:398
+#: htdocs/luci-static/resources/view/radsecproxy/realms.js:12
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:14
+#: htdocs/luci-static/resources/view/radsecproxy/servers.js:13
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:34
+#: root/usr/share/luci/menu.d/luci-app-radsecproxy.json:3
+msgid "RadSec Proxy"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/realms.js:20
+#: htdocs/luci-static/resources/view/radsecproxy/realms.js:24
+msgid "Realm"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/realms.js:14
+#: root/usr/share/luci/menu.d/luci-app-radsecproxy.json:70
+msgid "Realms"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:38
+msgid "Remove attribute"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:43
+msgid "Remove vendor attribute"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:315
+msgid "Replace them on the Certificates page, then restart radsecproxy."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/realms.js:41
+msgid "Reply message"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/realms.js:37
+msgid ""
+"Reply to accounting requests when there is no accounting server, instead of "
+"ignoring them."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:87
+msgid ""
+"Require the peer certificate to have at least one of these certificate "
+"policies."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:45
+msgid ""
+"Required for UDP and TCP. For TLS it defaults to <code>radsec</code>, and "
+"for DTLS the standard value is <code>radius/dtls</code>."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:103
+msgid "Resolve host names to IPv4 addresses only."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:78
+msgid ""
+"Resolve host names to IPv4 addresses only. Can be overridden per client and "
+"server."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:107
+msgid "Resolve host names to IPv6 addresses only."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:82
+msgid ""
+"Resolve host names to IPv6 addresses only. Can be overridden per client and "
+"server."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:117
+msgid "Restart"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/servers.js:31
+msgid "Retries for UDP and DTLS (default 2). TCP and TLS do not retry."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/servers.js:30
+msgid "Retry count"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/servers.js:35
+msgid "Retry interval"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:90
+msgid "Rewrite (deprecated)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/clients.js:33
+msgid "Rewrite User-Name"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:21
+msgid "Rewrite block"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:78
+msgid ""
+"Rewrite block applied to requests from this client. Default: "
+"<code>defaultClient</code>, otherwise <code>default</code>."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:86
+msgid "Rewrite block applied to requests sent to this server."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:79
+msgid ""
+"Rewrite block applied to responses from this server. Default: "
+"<code>defaultServer</code>, otherwise <code>default</code>."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:85
+msgid "Rewrite block applied to responses sent to this client."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:76
+msgid "Rewrite in"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:83
+msgid "Rewrite out"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/clients.js:34
+msgid ""
+"Rewrite the User-Name of forwarded requests and restore it in the reply, e."
+"g. <code>User-Name:/^(.*)@local$/\\1@example.com/</code>."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:16
+#: root/usr/share/luci/menu.d/luci-app-radsecproxy.json:46
+msgid "Rewrites"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:27
+msgid "Rules"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:17
+msgid ""
+"Rules that add, remove or modify RADIUS attributes. Clients and servers "
+"select them with \"Rewrite in\" and \"Rewrite out\". On input, a client "
+"without a setting uses the block named <code>defaultClient</code>, a server "
+"<code>defaultServer</code>, otherwise <code>default</code>. Attributes are "
+"given by number. The actions run in this order: remove, modify, add."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:55
+msgid "Running (PID %d)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:387
+msgid ""
+"Saving from this interface removes comments from /etc/config/radsecproxy. "
+"The original file is backed up to %s before the first save."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:80
+msgid ""
+"Seconds after which the CA and CRL files are read again. By default they are "
+"read once at startup. 0 disables caching (slow); a negative value disables "
+"expiry."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/servers.js:36
+msgid "Seconds between retries (default 5)."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/clients.js:26
+msgid ""
+"Seconds during which a repeated request from this client is treated as a "
+"duplicate."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:60
+msgid "Self-signed"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/servers.js:26
+msgid ""
+"Send Status-Server messages to check that the server is alive. Only use this "
+"if the server supports it. The OpenWrt service only supports on and off for "
+"this option."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:124
+msgid "Server"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/realms.js:27
+#: htdocs/luci-static/resources/view/radsecproxy/servers.js:15
+#: root/usr/share/luci/menu.d/luci-app-radsecproxy.json:62
+msgid "Servers"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/realms.js:32
+msgid ""
+"Servers to forward accounting requests to. Without one, accounting requests "
+"are ignored."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/realms.js:28
+msgid ""
+"Servers to forward authentication requests to, in order of preference (fail-"
+"over). Without a server, requests are rejected."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:404
+msgid "Service"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:425
+msgid "Settings to review"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:44
+msgid "Shared secret"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:195
+msgid "Show the generated configuration"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/common.js:239
+msgid "Single quotes and line breaks are not allowed."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:63
+msgid "Source (%s)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:64
+msgid ""
+"Source address and/or port for outgoing %s connections. Same syntax as the "
+"listen options."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:117
+msgid "Start"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:127
+msgid "Status"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/servers.js:25
+msgid "Status-Server"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:120
+msgid "Stop"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:264
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:284
+msgid "Stop reading this file"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:259
+msgid ""
+"Stop reading this file and manage the configuration here? Only the Include "
+"setting is removed; no file is deleted. The change is applied after you "
+"confirm it."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:58
+msgid "Stopped because of an error (exit code %d)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:296
+msgid "Stored files"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:128
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:36
+#: root/usr/share/luci/menu.d/luci-app-radsecproxy.json:38
+msgid "TLS"
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:54
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:41
+msgid "TLS block"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:313
+msgid "TLS blocks"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:95
+msgid "TTL attribute"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:347
+msgid ""
+"The OpenWrt service changed these values when it generated the "
+"configuration. A value containing *, ? or [ is replaced by the names of "
+"matching files. Change the value so that it does not match any file name:"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:87
+msgid "The action \"%s\" failed: %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:54
+msgid ""
+"The certificate this proxy presents. The file may also contain the "
+"certificate chain."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:257
+msgid "The file does not exist, so radsecproxy cannot start with this setting."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:242
+msgid "The file does not exist."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:161
+msgid "The file was not deleted: %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:135
+msgid "The file was not stored: %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:143
+msgid "The file was stored as %s."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:42
+msgid ""
+"The generated file has a syntax error. A value may contain characters that "
+"cannot be quoted."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:386
+msgid "The original configuration file was backed up to %s on %s."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/common.js:453
+msgid "The original configuration was backed up to %s."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:26
+msgid ""
+"The private key does not match the certificate, or could not be read. Check "
+"the TLS settings."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:285
+msgid "The private key does not match the certificate."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:285
+msgid "The private key matches the certificate."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:59
+msgid "The private key of the certificate."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:142
+msgid "The private key was stored as %s."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:375
+msgid ""
+"There are %d settings that this interface does not support. They are kept as "
+"they are."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:169
+msgid ""
+"There is no generated configuration yet. The service generates it from the "
+"settings each time it starts; start radsecproxy once, then check again."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:365
+msgid ""
+"These options are ignored by the OpenWrt service because of their spelling:"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:147
+msgid ""
+"This file is in use. Restart radsecproxy on the overview page to load it."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:25
+msgid "Transport"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/clients.js:38
+msgid ""
+"Two-letter country code to report in F-Ticks logging; makes this client "
+"eligible for F-Ticks."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:26
+msgid ""
+"UDP and TCP send most RADIUS data unencrypted; use them only in trusted "
+"networks."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:94
+msgid "Unknown contents"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:55
+msgid "Unreadable certificate"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:298
+msgid ""
+"Upload certificates, CA certificates, CRLs and private keys in PEM format. "
+"Certificates are stored in %s and private keys in %s, which is readable by "
+"root only. Private keys are never shown here."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:305
+msgid "Upload file…"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:120
+msgid "Upload has been cancelled"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/tls.js:46
+msgid ""
+"Use <code>default</code> to apply this block to all TLS/DTLS clients and "
+"servers that do not select one."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:211
+msgid "Used by"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:199
+msgid "Used by a TLS block"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:210
+msgid "Valid until"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:337
+msgid ""
+"Values with *, ? or [ could not be compared with the generated "
+"configuration, because the settings changed after the service last started."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:92
+msgid ""
+"When forwarding a message without a TTL attribute, add one with this value "
+"(1-255). Can be overridden per client and server."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/realms.js:15
+msgid ""
+"Where requests are forwarded, by the realm of the User-Name. Realms are "
+"matched from top to bottom and the first match is used; drag the rows to "
+"change the order. Put the realm <code>*</code> last."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/common.js:255
+msgid "Wildcards (*, ? and [) are not allowed in file paths."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:63
+msgid "and %d more certificates in this file"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:87
+msgid "exit code %d"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:240
+msgid ""
+"radsecproxy also reads external configuration files. Their contents are "
+"shown read-only; this interface never changes or converts them."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:38
+msgid ""
+"radsecproxy does not know an option. If it is in an external file, edit that "
+"file; otherwise check the option spelling."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/options.js:20
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:400
+msgid ""
+"radsecproxy is a generic RADIUS proxy that supports RADIUS over UDP, TCP, "
+"TLS (RadSec) and DTLS."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:395
+msgid "radsecproxy is not installed."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:146
+msgid ""
+"radsecproxy is not running. Applying configuration changes does not start it "
+"and does not regenerate its configuration file; use \"Start\"."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:182
+msgid "radsecproxy reported an error (exit code %d)."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:141
+msgid ""
+"radsecproxy stopped because of an error. Its configuration errors are not "
+"written to the system log; use \"Check configuration\" below to see them."
+msgstr ""

@@ -13,6 +13,9 @@ LUCI_MAINTAINER:=luci-app-radsecproxy project
 PKG_VERSION:=0.1.0
 PKG_RELEASE:=1
 PKG_LICENSE:=Apache-2.0
+# Give the translation packages (luci-i18n-radsecproxy-*) the same version
+# instead of one derived from the git history of po/.
+PKG_PO_VERSION:=$(PKG_VERSION)-r$(PKG_RELEASE)
 
 include $(TOPDIR)/feeds/luci/luci.mk
 
