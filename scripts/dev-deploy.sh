@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # Copy the package files straight to a test device for quick iteration,
 # without building an apk. Do not use this on production devices.
 #

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 name: Release
 
 # Pushing a tag vX.Y.Z builds the packages with the OpenWrt 25.12 SDK and
@@ -50,6 +52,8 @@ jobs:
           ls dist/luci-app-radsecproxy-*.apk dist/luci-i18n-radsecproxy-ja-*.apk
           (cd dist && sha256sum *.apk > SHA256SUMS)
           cat dist/SHA256SUMS
+          # The packages do not contain the license text; ship it alongside.
+          cp LICENSE dist/LICENSE
 
       - name: Keep packages as an artifact
         uses: actions/upload-artifact@v7
