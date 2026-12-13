@@ -1,0 +1,131 @@
+'use strict';
+'require baseclass';
+'require form';
+'require uci';
+'require radsecproxy.common as common';
+
+/*
+ * Options shared by client and server blocks. kind is 'client' or 'server'.
+ */
+
+const TRANSPORTS = [ [ 'udp', 'UDP' ], [ 'tcp', 'TCP' ], [ 'tls', 'TLS' ], [ 'dtls', 'DTLS' ] ];
+
+/* Show an option only for TLS/DTLS, but keep its value otherwise. */
+function tlsOnly(opt) {
+	opt.depends({ type: /^(tls|dtls)$/i });
+	opt.retain = true;
+	return opt;
+}
+
+return baseclass.extend({
+	/* Columns and basic settings. */
+	general(s, kind) {
+		let o;
+
+		o = common.option(s, 'general', form.ListValue, 'type', _('Transport'),
+			_('UDP and TCP send most RADIUS data unencrypted; use them only in trusted networks.'));
+		for (const [ k, v ] of TRANSPORTS)
+			o.value(k, v);
+		o.rmempty = false;
+
+		o = common.listOption(s, 'general', 'host', _('Host'),
+			(kind === 'client')
+				? _('Address, prefix (address/length) or host name of the client. Enclose IPv6 addresses in brackets. Without a host, the block name is used.')
+				: _('Address or host name of the server, optionally with <code>:port</code>. Enclose IPv6 addresses in brackets. Without a host, the block name is used.'),
+			null, null);
+
+		if (kind === 'server') {
+			o = common.option(s, 'general', form.Value, 'port', _('Port'),
+				_('Default: 1812 for UDP and TCP, 2083 for TLS and DTLS.'));
+			o.datatype = 'port';
+			o.modalonly = true;
+		}
+
+		o = common.option(s, 'general', form.Value, 'secret', _('Shared secret'),
+			_('Required for UDP and TCP. For TLS it defaults to <code>radsec</code>, and for DTLS the standard value is <code>radius/dtls</code>.'));
+		o.password = true;
+		o.modalonly = true;
+	},
+
+	/* TLS/DTLS settings. */
+	tls(s, kind) {
+		let o;
+
+		o = tlsOnly(common.reference(s, 'tls', form.ListValue, 'tls', _('TLS block'),
+			(kind === 'client')
+				? _('Default: the TLS block named <code>defaultClient</code>, otherwise <code>default</code>.')
+				: _('Default: the TLS block named <code>defaultServer</code>, otherwise <code>default</code>.'),
+			'tls', _('Default')));
+		o.modalonly = true;
+
+		o = tlsOnly(common.triState(s, 'tls', 'certificateNameCheck', _('Certificate name check'),
+			_('Check that the certificate CN or subjectAltName matches the host or block name.'),
+			_('Default (on)')));
+		o.modalonly = true;
+
+		o = tlsOnly(common.listOption(s, 'tls', 'matchCertificateAttribute', _('Match certificate attribute'),
+			_('Additional checks on the peer certificate, e.g. <code>CN:/^radius\\.example\\.com$/</code> or <code>SubjectAltName:DNS:/\\.example\\.com$/</code>. All must match.'),
+			null, null));
+		o.modalonly = true;
+	},
+
+	/* Rewrites, TTL, address family. */
+	advanced(s, kind) {
+		let o;
+
+		o = common.reference(s, 'advanced', form.ListValue, 'rewriteIn', _('Rewrite in'),
+			(kind === 'client')
+				? _('Rewrite block applied to requests from this client. Default: <code>defaultClient</code>, otherwise <code>default</code>.')
+				: _('Rewrite block applied to responses from this server. Default: <code>defaultServer</code>, otherwise <code>default</code>.'),
+			'rewrite', _('Default'));
+		o.modalonly = true;
+
+		o = common.reference(s, 'advanced', form.ListValue, 'rewriteOut', _('Rewrite out'),
+			(kind === 'client')
+				? _('Rewrite block applied to responses sent to this client.')
+				: _('Rewrite block applied to requests sent to this server.'),
+			'rewrite', _('None'));
+		o.modalonly = true;
+
+		o = common.reference(s, 'advanced', form.ListValue, 'rewrite', _('Rewrite (deprecated)'),
+			_('Deprecated by radsecproxy; use "Rewrite in" instead.'),
+			'rewrite', _('None'));
+		o.modalonly = true;
+
+		o = common.option(s, 'advanced', form.Value, 'AddTTL', _('Add TTL'),
+			_('Overrides the global setting for messages sent to this %s (1-255).').format(kind));
+		o.datatype = 'range(1,255)';
+		o.modalonly = true;
+
+		o = common.triState(s, 'advanced', 'IPv4Only', _('IPv4 only'),
+			_('Resolve host names to IPv4 addresses only.'), _('Default (global setting)'));
+		o.modalonly = true;
+
+		o = common.triState(s, 'advanced', 'IPv6Only', _('IPv6 only'),
+			_('Resolve host names to IPv6 addresses only.'), _('Default (global setting)'));
+		o.modalonly = true;
+		o.validate = function(section_id, value) {
+			if (value === '1' && this.section.formvalue(section_id, 'IPv4Only') === '1')
+				return _('"IPv4 only" and "IPv6 only" cannot both be on.');
+
+			return true;
+		};
+	},
+
+	/* Grid section with the common setup. */
+	section(m, kind, title, description) {
+		const s = m.section(form.GridSection, kind, title, description);
+
+		s.anonymous = true;
+		s.addremove = true;
+		s.nodescriptions = true;
+		s.modaltitle = (section_id) => ((kind === 'client') ? _('Client') : _('Server')) +
+			' » ' + (uci.get('radsecproxy', section_id, 'name') || _('New'));
+
+		s.tab('general', _('General'));
+		s.tab('tls', _('TLS'));
+		s.tab('advanced', _('Advanced'));
+
+		return s;
+	}
+});

@@ -4,21 +4,74 @@
 		"order": 60,
 		"action": {
 			"type": "alias",
-			"path": "admin/services/radsecproxy/options"
+			"path": "admin/services/radsecproxy/overview"
 		},
 		"depends": {
-			"acl": [ "luci-app-radsecproxy" ],
-			"fs": { "/usr/sbin/radsecproxy": "executable" },
-			"uci": { "radsecproxy": true }
+			"acl": [
+				"luci-app-radsecproxy"
+			],
+			"fs": {
+				"/usr/sbin/radsecproxy": "executable"
+			},
+			"uci": {
+				"radsecproxy": true
+			}
 		}
 	},
-
-	"admin/services/radsecproxy/options": {
-		"title": "Global Options",
+	"admin/services/radsecproxy/overview": {
+		"title": "Overview",
 		"order": 10,
 		"action": {
 			"type": "view",
+			"path": "radsecproxy/overview"
+		}
+	},
+	"admin/services/radsecproxy/options": {
+		"title": "Global Options",
+		"order": 20,
+		"action": {
+			"type": "view",
 			"path": "radsecproxy/options"
+		}
+	},
+	"admin/services/radsecproxy/tls": {
+		"title": "TLS",
+		"order": 30,
+		"action": {
+			"type": "view",
+			"path": "radsecproxy/tls"
+		}
+	},
+	"admin/services/radsecproxy/rewrite": {
+		"title": "Rewrites",
+		"order": 40,
+		"action": {
+			"type": "view",
+			"path": "radsecproxy/rewrite"
+		}
+	},
+	"admin/services/radsecproxy/clients": {
+		"title": "Clients",
+		"order": 50,
+		"action": {
+			"type": "view",
+			"path": "radsecproxy/clients"
+		}
+	},
+	"admin/services/radsecproxy/servers": {
+		"title": "Servers",
+		"order": 60,
+		"action": {
+			"type": "view",
+			"path": "radsecproxy/servers"
+		}
+	},
+	"admin/services/radsecproxy/realms": {
+		"title": "Realms",
+		"order": 70,
+		"action": {
+			"type": "view",
+			"path": "radsecproxy/realms"
 		}
 	}
 }

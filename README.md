@@ -3,8 +3,21 @@
 LuCI web interface for [radsecproxy](https://github.com/radsecproxy/radsecproxy)
 on OpenWrt.
 
-> **Status: early development.** Only the global options page exists so far.
-> Do not use it on production devices yet.
+> **Status: early development.** Do not use it on production devices yet.
+
+## Features
+
+- Pages for global options, TLS, rewrites, clients, servers and realms
+  (realms can be reordered by dragging).
+- Overview page: service state, start/stop/restart and autostart, and a check
+  of the applied configuration with `radsecproxy -p`, with hints for common
+  errors.
+- Existing configurations are respected: files pulled in with `Include` are
+  shown read-only and never converted, options this interface does not edit
+  are kept, and only the options you change are rewritten.
+- Before the first save, the original `/etc/config/radsecproxy` is backed up
+  to `/etc/radsecproxy/backup/radsecproxy.uci.orig`, because saving from LuCI
+  removes comments.
 
 ## What it does
 

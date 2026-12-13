@@ -1,23 +1,28 @@
 'use strict';
-'require view';
 'require form';
+'require uci';
 'require radsecproxy.common as common';
 
 /*
  * Global ("options" section) settings.
  *
  * Only the options that the OpenWrt 25.12 init script converts are offered.
- * "Include" is handled separately (see the project documentation).
+ * "Include" is shown on the overview page and never changed here.
  */
 
-return view.extend({
+return common.RadsecView.extend({
+	load() {
+		return uci.load('radsecproxy');
+	},
+
 	render() {
 		const m = new form.Map('radsecproxy', _('RadSec Proxy'),
 			_('radsecproxy is a generic RADIUS proxy that supports RADIUS over UDP, TCP, TLS (RadSec) and DTLS.'));
 
 		const s = m.section(form.TypedSection, 'options', _('Global Options'));
 		s.anonymous = true;
-		s.addremove = false;
+		/* Allow creating the section only when there is none. */
+		s.addremove = (uci.sections('radsecproxy', 'options').length === 0);
 
 		s.tab('general', _('General'));
 		s.tab('listen', _('Listen and Source'));
@@ -101,6 +106,7 @@ return view.extend({
 		o = common.option(s, 'advanced', form.Value, 'PidFile', _('PID file'),
 			_('File to write the process ID to. Usually not needed, because the OpenWrt service manager (procd) supervises the process.'));
 		o.placeholder = '/var/run/radsecproxy.pid';
+		o.validate = common.validateFilePath;
 
 		/* F-Ticks */
 

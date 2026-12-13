@@ -1,6 +1,10 @@
 'use strict';
 'require baseclass';
 'require form';
+'require rpc';
+'require uci';
+'require ui';
+'require view';
 
 /*
  * Helpers shared by the radsecproxy views.
@@ -20,9 +24,90 @@
 const TRUE_VALUES = [ '1', 'yes', 'on', 'true', 'enabled' ];
 const FALSE_VALUES = [ '0', 'no', 'off', 'false', 'disabled' ];
 
+/*
+ * Options that the OpenWrt 25.12 init script converts, per section type,
+ * in the init script's own spelling. "name" is read as is (block name).
+ */
+const OPTION_TABLE = {
+	options: {
+		strings: [ 'Include', 'PidFile', 'LogLevel', 'LogDestination', 'FTicksReporting',
+			'FTicksMAC', 'FTicksKey', 'FTicksSyslogFacility', 'ListenUDP', 'ListenTCP',
+			'ListenTLS', 'ListenDTLS', 'SourceUDP', 'SourceTCP', 'SourceTLS', 'SourceDTLS',
+			'TTLAttribute', 'AddTTL' ],
+		bools: [ 'LoopPrevention', 'IPv4Only', 'IPv6Only' ]
+	},
+	tls: {
+		strings: [ 'Include', 'CACertificateFile', 'CACertificatePath', 'certificateFile',
+			'certificateKeyFile', 'certificateKeyPassword', 'cacheExpiry', 'policyOID' ],
+		bools: [ 'CRLCheck' ]
+	},
+	rewrite: {
+		strings: [ 'Include', 'addAttribute', 'addVendorAttribute', 'removeAttribute',
+			'removeVendorAttribute', 'modifyAttribute' ],
+		bools: []
+	},
+	client: {
+		strings: [ 'Include', 'host', 'type', 'secret', 'tls', 'matchCertificateAttribute',
+			'duplicateInterval', 'AddTTL', 'fticksVISCOUNTRY', 'fticksVISINST', 'rewrite',
+			'rewriteIn', 'rewriteOut', 'rewriteAttribute' ],
+		bools: [ 'IPv4Only', 'IPv6Only', 'certificateNameCheck' ]
+	},
+	server: {
+		strings: [ 'Include', 'host', 'port', 'type', 'secret', 'tls', 'matchCertificateAttribute',
+			'AddTTL', 'rewrite', 'rewriteIn', 'rewriteOut', 'retryCount', 'dynamicLookupCommand',
+			'retryInterval' ],
+		bools: [ 'IPv4Only', 'IPv6Only', 'certificateNameCheck', 'statusServer', 'LoopPrevention' ]
+	},
+	realm: {
+		strings: [ 'Include', 'server', 'accountingServer', 'replyMessage' ],
+		bools: [ 'accountingResponse' ]
+	}
+};
+
+const BLOCK_TYPES = [ 'tls', 'rewrite', 'client', 'server', 'realm' ];
+
+const callGetStatus = rpc.declare({
+	object: 'luci.radsecproxy',
+	method: 'getStatus'
+});
+
+const callSetService = rpc.declare({
+	object: 'luci.radsecproxy',
+	method: 'setService',
+	params: [ 'action' ]
+});
+
+const callValidate = rpc.declare({
+	object: 'luci.radsecproxy',
+	method: 'validate'
+});
+
+const callGetIncludes = rpc.declare({
+	object: 'luci.radsecproxy',
+	method: 'getIncludes',
+	expect: { includes: [] }
+});
+
+const callGetGenerated = rpc.declare({
+	object: 'luci.radsecproxy',
+	method: 'getGenerated'
+});
+
+const callBackup = rpc.declare({
+	object: 'luci.radsecproxy',
+	method: 'backup'
+});
+
 function isEmpty(value) {
 	return value == null || value === '' ||
 		(Array.isArray(value) && value.length === 0);
+}
+
+/* Add an option to a tab, or directly to the section when tab is null. */
+function addOption(section, tab, cls, name, title, description) {
+	return (tab != null)
+		? section.taboption(tab, cls, name, title, description)
+		: section.option(cls, name, title, description);
 }
 
 function uciPath(opt, section_id) {
@@ -99,6 +184,28 @@ function keepUnknownChoice(opt) {
 }
 
 /*
+ * Show a value that differs from a ListValue choice only in letter case
+ * (e.g. "UDP" for the choice "udp") as that choice. The stored value is only
+ * rewritten when the user picks another choice. Apply before
+ * keepUnknownChoice().
+ */
+function choiceIgnoreCase(opt) {
+	const origLoad = opt.load;
+
+	opt.load = function(section_id) {
+		const value = origLoad.call(this, section_id);
+
+		if (isEmpty(value) || Array.isArray(value))
+			return value;
+
+		const match = (this.keylist ?? []).find(k => k.toLowerCase() === String(value).toLowerCase());
+		return match ?? value;
+	};
+
+	return opt;
+}
+
+/*
  * The init script wraps every value in single quotes without escaping, so a
  * single quote (or a line break) in a value breaks the generated file.
  */
@@ -108,6 +215,25 @@ function validateConfValue(section_id, value) {
 
 	if (/['\r\n]/.test(value))
 		return _('Single quotes and line breaks are not allowed.');
+
+	return true;
+}
+
+/*
+ * File paths go through unquoted shell expansion in the init script, so a
+ * wildcard could be replaced by matching file names.
+ */
+function validateFilePath(section_id, value) {
+	const r = validateConfValue(section_id, value);
+
+	if (r !== true || isEmpty(value))
+		return r;
+
+	if (/[*?[]/.test(value))
+		return _('Wildcards (*, ? and [) are not allowed in file paths.');
+
+	if (value.charAt(0) !== '/')
+		return _('Expecting an absolute path.');
 
 	return true;
 }
@@ -125,29 +251,245 @@ function validateListenAddress(section_id, value) {
 	return true;
 }
 
+/*
+ * Classify the options of every section of the loaded radsecproxy config:
+ *  - ignored:     spelled differently from both spellings the init script
+ *                 reads (e.g. "Loopprevention"), so silently ignored;
+ *  - unsupported: not converted by the init script at all, or in a section
+ *                 of an unknown type; also kept as is but not editable here.
+ */
+function analyseConfig() {
+	const ignored = [];
+	const unsupported = [];
+
+	for (const s of uci.sections('radsecproxy')) {
+		const stype = s['.type'];
+		const table = OPTION_TABLE[stype];
+		const label = s.name ? `${stype} "${s.name}"` : stype;
+
+		if (!table) {
+			unsupported.push({ section: s['.name'], label, option: null });
+			continue;
+		}
+
+		const known = [ ...table.strings, ...table.bools ];
+		const accepted = new Set([ ...known, ...known.map(k => k.toLowerCase()) ]);
+		const byLower = Object.fromEntries(known.map(k => [ k.toLowerCase(), k ]));
+
+		if (stype !== 'options')
+			accepted.add('name');
+
+		for (const key of Object.keys(s)) {
+			if (key.charAt(0) === '.' || accepted.has(key))
+				continue;
+
+			if (byLower[key.toLowerCase()])
+				ignored.push({ section: s['.name'], label, option: key, expected: byLower[key.toLowerCase()] });
+			else
+				unsupported.push({ section: s['.name'], label, option: key });
+		}
+	}
+
+	return { ignored, unsupported };
+}
+
+/*
+ * Find values that the init script changed while generating the
+ * configuration file. It expands every value unquoted in the shell, so a
+ * value containing *, ? or [ is replaced by matching file names, if any.
+ * A value is reported when the line the init script would write for it is
+ * missing from the generated file. Include is skipped: its patterns are
+ * meant to match files. Values with a single quote break the file in any
+ * case and are rejected by the input checks.
+ */
+function findExpandedValues(generatedContent) {
+	const lines = new Set(String(generatedContent ?? '').split('\n'));
+	const found = [];
+
+	for (const s of uci.sections('radsecproxy')) {
+		const table = OPTION_TABLE[s['.type']];
+
+		if (!table)
+			continue;
+
+		const label = s.name ? `${s['.type']} "${s.name}"` : s['.type'];
+
+		for (const opt of table.strings) {
+			if (opt === 'Include')
+				continue;
+
+			/* The spelling the init script uses: table spelling first. */
+			let key = opt;
+			let value = s[opt];
+
+			if (isEmpty(value)) {
+				key = opt.toLowerCase();
+				value = s[key];
+			}
+
+			for (const v of L.toArray(value)) {
+				if (!/[*?[]/.test(v) || v.indexOf("'") >= 0)
+					continue;
+
+				if (!lines.has(`    ${key} '${v}'`))
+					found.push({ label, option: key, value: v });
+			}
+		}
+	}
+
+	return found;
+}
+
+/* Values of the Include option of a section, in the spelling the init reads. */
+function includeValues(s) {
+	const v = !isEmpty(s.Include) ? s.Include : s.include;
+	return isEmpty(v) ? [] : L.toArray(v);
+}
+
+/* Back up /etc/config/radsecproxy once, before the first write from LuCI. */
+function backupOnce() {
+	return callBackup().then((res) => {
+		if (res?.error)
+			throw new Error(_('Could not back up the original configuration: %s').format(res.error));
+
+		if (res?.created)
+			ui.addTimeLimitedNotification(null, E('p', _('The original configuration was backed up to %s.').format(res.backup.path)), 10000, 'info');
+
+		return res;
+	});
+}
+
+/* Names ("option name") of all blocks of the given type, in order. */
+function blockNames(stype) {
+	return uci.sections('radsecproxy', stype)
+		.map(s => s.name)
+		.filter(n => !isEmpty(n));
+}
+
+/*
+ * A view base class: saving first backs up the original UCI file (once).
+ */
+const RadsecView = view.extend({
+	handleSave(ev) {
+		return backupOnce().then(() => view.prototype.handleSave.call(this, ev), (err) => {
+			ui.addNotification(null, E('p', err.message), 'error');
+			throw err;
+		});
+	}
+});
+
 return baseclass.extend({
 	TRUE_VALUES,
 	FALSE_VALUES,
+	OPTION_TABLE,
+	BLOCK_TYPES,
+
+	callGetStatus,
+	callSetService,
+	callValidate,
+	callGetIncludes,
+	callGetGenerated,
+	backupOnce,
+	findExpandedValues,
+	analyseConfig,
+	includeValues,
+	blockNames,
+	RadsecView,
 
 	isEmpty,
 	caseAware,
 	keepUnknownChoice,
+	choiceIgnoreCase,
 	validateConfValue,
+	validateFilePath,
 	validateListenAddress,
+
+	/*
+	 * Add the mandatory, unique "name" option of a block. The init script
+	 * writes it as the block name: tls 'name' { ... }.
+	 */
+	blockName(section, stype, title, description, tab) {
+		const opt = addOption(section, tab ?? null, form.Value, 'name', title ?? _('Name'), description);
+
+		opt.rmempty = false;
+		opt.validate = function(section_id, value) {
+			if (isEmpty(value))
+				return _('A name is required.');
+
+			const r = validateConfValue(section_id, value);
+
+			if (r !== true)
+				return r;
+
+			for (const s of uci.sections('radsecproxy', stype))
+				if (s['.name'] !== section_id && s.name === value)
+					return _('Another %s block already uses this name.').format(stype);
+
+			return true;
+		};
+
+		return opt;
+	},
+
+	/*
+	 * Add a reference to blocks of another type (e.g. client -> tls),
+	 * offering the existing block names as choices.
+	 */
+	reference(section, tab, cls, name, title, description, stype, defaultLabel) {
+		const opt = addOption(section, tab, cls, name, title, description);
+
+		if (cls === form.ListValue)
+			opt.value('', defaultLabel ?? _('Default'));
+
+		for (const n of blockNames(stype))
+			opt.value(n, n);
+
+		caseAware(opt);
+
+		/* Block names are matched exactly, so no case folding here. */
+		if (cls === form.ListValue)
+			keepUnknownChoice(opt);
+		else
+			opt.validate = validateConfValue;
+
+		return opt;
+	},
 
 	/*
 	 * Create a text-like option (Value, DynamicList, ListValue, ...) in a tab,
 	 * with spelling handling and value validation applied.
 	 */
 	option(section, tab, cls, name, title, description) {
-		const opt = section.taboption(tab, cls, name, title, description);
+		const opt = addOption(section, tab, cls, name, title, description);
 
 		caseAware(opt);
 
-		if (cls === form.ListValue)
+		if (cls === form.ListValue) {
+			choiceIgnoreCase(opt);
 			keepUnknownChoice(opt);
-		else
+		}
+		else {
 			opt.validate = validateConfValue;
+		}
+
+		return opt;
+	},
+
+	/*
+	 * A list option whose items must also match a pattern. The pattern
+	 * check runs after the quoting check.
+	 */
+	listOption(section, tab, name, title, description, re, message) {
+		const opt = this.option(section, tab, form.DynamicList, name, title, description);
+
+		opt.validate = function(section_id, value) {
+			const r = validateConfValue(section_id, value);
+
+			if (r !== true || isEmpty(value) || re == null)
+				return r;
+
+			return re.test(value) ? true : message;
+		};
 
 		return opt;
 	},
@@ -160,7 +502,7 @@ return baseclass.extend({
 	 * as the user does not change the selection.
 	 */
 	triState(section, tab, name, title, description, defaultLabel) {
-		const opt = section.taboption(tab, form.ListValue, name, title, description);
+		const opt = addOption(section, tab, form.ListValue, name, title, description);
 
 		opt.value('', defaultLabel ?? _('Default'));
 		opt.value('1', _('On'));

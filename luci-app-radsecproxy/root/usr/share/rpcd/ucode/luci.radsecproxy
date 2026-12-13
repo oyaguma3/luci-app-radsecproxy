@@ -1,0 +1,230 @@
+// SPDX-License-Identifier: Apache-2.0
+//
+// rpcd ucode plugin for luci-app-radsecproxy.
+//
+// Everything here works on the radsecproxy service only: service control is
+// restricted to /etc/init.d/radsecproxy, and files are only read when they are
+// referenced by an Include option of the radsecproxy UCI configuration.
+
+'use strict';
+
+import { access, stat, readfile, writefile, mkdir, chmod, glob, popen } from 'fs';
+import { cursor } from 'uci';
+import { connect } from 'ubus';
+import { init_enabled, init_action } from 'luci.sys';
+
+const PROG = '/usr/sbin/radsecproxy';
+const INIT = '/etc/init.d/radsecproxy';
+const UCI_FILE = '/etc/config/radsecproxy';
+const GENERATED_CONF = '/var/etc/radsecproxy.conf';
+const BACKUP_DIR = '/etc/radsecproxy/backup';
+const BACKUP_FILE = `${BACKUP_DIR}/radsecproxy.uci.orig`;
+
+const INCLUDE_MAX_FILES = 16;
+const INCLUDE_MAX_BYTES = 65536;
+const VALIDATE_MAX_BYTES = 65536;
+
+function fileInfo(path) {
+	const st = stat(path);
+
+	if (!st)
+		return { path, exists: false };
+
+	return { path, exists: true, type: st.type, size: st.size, mtime: st.mtime };
+}
+
+function readLimited(path, limit) {
+	const data = readfile(path, limit + 1);
+
+	if (data == null)
+		return { content: null, truncated: false };
+
+	if (length(data) > limit)
+		return { content: substr(data, 0, limit), truncated: true };
+
+	return { content: data, truncated: false };
+}
+
+function serviceInstance() {
+	const ubus = connect();
+	const res = ubus?.call('service', 'list', { name: 'radsecproxy' });
+	const inst = res?.radsecproxy?.instances?.instance1;
+
+	if (!inst)
+		return null;
+
+	return {
+		running: !!inst.running,
+		pid: inst.pid,
+		exit_code: inst.exit_code
+	};
+}
+
+// Collect the values of every Include option ("Include" or "include") in
+// every section, in the order the init script would read them.
+function includeOptions() {
+	const uci = cursor();
+	const result = [];
+
+	uci.load('radsecproxy');
+	uci.foreach('radsecproxy', null, (s) => {
+		for (let key in [ 'Include', 'include' ]) {
+			let value = s[key];
+
+			if (value == null || value == '')
+				continue;
+
+			for (let pattern in (type(value) == 'array' ? value : [ value ]))
+				push(result, {
+					section: s['.name'],
+					section_type: s['.type'],
+					block_name: s.name,
+					option: key,
+					pattern
+				});
+
+			// The init script ignores the lowercase spelling when the
+			// table spelling is set.
+			break;
+		}
+	});
+
+	return result;
+}
+
+const methods = {
+	getStatus: {
+		call: function() {
+			return {
+				installed: access(PROG, 'x') && access(INIT, 'x'),
+				enabled: init_enabled('radsecproxy'),
+				instance: serviceInstance(),
+				generated: fileInfo(GENERATED_CONF),
+				backup: fileInfo(BACKUP_FILE)
+			};
+		}
+	},
+
+	setService: {
+		args: { action: 'action' },
+		call: function(request) {
+			const action = request.args.action;
+
+			if (!(action in [ 'enable', 'disable', 'start', 'stop', 'restart' ]))
+				return { error: 'Invalid action' };
+
+			const rc = init_action('radsecproxy', action);
+
+			if (rc === false)
+				return { error: 'Init script not found' };
+
+			return { result: rc == 0, code: rc };
+		}
+	},
+
+	// Check the configuration that the init script generated at the last
+	// start of the service. Nothing is generated here.
+	validate: {
+		call: function() {
+			const generated = fileInfo(GENERATED_CONF);
+
+			if (!generated.exists)
+				return { generated };
+
+			const p = popen(`${PROG} -c ${GENERATED_CONF} -p 2>&1`, 'r');
+
+			if (!p)
+				return { generated, error: 'Unable to run radsecproxy' };
+
+			let output = p.read(VALIDATE_MAX_BYTES) ?? '';
+			p.read('all');
+			const code = p.close();
+			const conf = readLimited(GENERATED_CONF, VALIDATE_MAX_BYTES);
+
+			return {
+				generated,
+				code,
+				output,
+				conf: conf.content,
+				conf_truncated: conf.truncated
+			};
+		}
+	},
+
+	// The generated configuration, for comparing it with the UCI values.
+	// uci.mtime tells whether the UCI file changed after the generation.
+	getGenerated: {
+		call: function() {
+			const generated = fileInfo(GENERATED_CONF);
+			const uci = fileInfo(UCI_FILE);
+
+			if (!generated.exists)
+				return { generated, uci };
+
+			const data = readLimited(GENERATED_CONF, VALIDATE_MAX_BYTES);
+
+			return { generated, uci, content: data.content, truncated: data.truncated };
+		}
+	},
+
+	// Show the files pulled in by Include options, read-only.
+	getIncludes: {
+		call: function() {
+			const includes = includeOptions();
+			let budget = INCLUDE_MAX_FILES;
+
+			for (let inc in includes) {
+				inc.files = [];
+
+				for (let path in sort(glob(inc.pattern) ?? [])) {
+					const info = fileInfo(path);
+
+					if (info.type == 'file' && budget > 0) {
+						budget--;
+						const data = readLimited(path, INCLUDE_MAX_BYTES);
+						info.content = data.content;
+						info.truncated = data.truncated;
+					}
+
+					push(inc.files, info);
+				}
+			}
+
+			return { includes };
+		}
+	},
+
+	// Copy /etc/config/radsecproxy away once, before LuCI first writes to it
+	// (saving from LuCI drops comments). Later calls do nothing.
+	backup: {
+		call: function() {
+			if (stat(BACKUP_FILE))
+				return { created: false, backup: fileInfo(BACKUP_FILE) };
+
+			const data = readfile(UCI_FILE);
+
+			if (data == null)
+				return { created: false, error: 'No configuration file to back up' };
+
+			// rpcd runs with umask 077, so set the modes explicitly.
+			if (!stat('/etc/radsecproxy')) {
+				mkdir('/etc/radsecproxy');
+				chmod('/etc/radsecproxy', 0o755);
+			}
+
+			if (!stat(BACKUP_DIR)) {
+				mkdir(BACKUP_DIR);
+				chmod(BACKUP_DIR, 0o700);
+			}
+
+			if (!writefile(BACKUP_FILE, data))
+				return { created: false, error: 'Unable to write the backup file' };
+
+			chmod(BACKUP_FILE, 0o600);
+
+			return { created: true, backup: fileInfo(BACKUP_FILE) };
+		}
+	}
+};
+
+return { 'luci.radsecproxy': methods };

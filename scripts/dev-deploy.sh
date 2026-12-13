@@ -22,6 +22,6 @@ send "$pkg/htdocs" /www
 send "$pkg/root" /
 
 # Pick up menu and ACL changes, and drop LuCI's cached menu index and modules.
-ssh "$host" 'rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache; service rpcd restart'
+ssh "$host" 'rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache; service rpcd reload'
 
 echo "Deployed to $host"
