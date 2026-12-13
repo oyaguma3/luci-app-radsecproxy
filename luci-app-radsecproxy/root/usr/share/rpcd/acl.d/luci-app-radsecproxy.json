@@ -1,0 +1,11 @@
+{
+	"luci-app-radsecproxy": {
+		"description": "Grant access to radsecproxy configuration",
+		"read": {
+			"uci": [ "radsecproxy" ]
+		},
+		"write": {
+			"uci": [ "radsecproxy" ]
+		}
+	}
+}

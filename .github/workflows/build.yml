@@ -1,0 +1,40 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (OpenWrt ${{ matrix.release }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The package is architecture independent (PKGARCH:=all),
+        # so a single SDK architecture is enough.
+        release:
+          - 25.12.6
+          - main
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Build with the OpenWrt SDK
+        uses: openwrt/gh-action-sdk@v11
+        env:
+          ARCH: x86_64-${{ matrix.release }}
+          PACKAGES: luci-app-radsecproxy
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: luci-app-radsecproxy-openwrt-${{ matrix.release }}
+          path: bin/packages/x86_64/action/*.apk
+          if-no-files-found: error

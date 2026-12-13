@@ -1,0 +1,14 @@
+# Internal development materials (handoff notes, test reports). Kept locally only.
+/docs/materials/
+
+# Build outputs from the OpenWrt SDK / gh-action-sdk
+/bin/
+/logs/
+*.apk
+*.ipk
+
+# Local tool settings
+.claude/settings.local.json
+.vscode/
+*.swp
+*~
