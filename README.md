@@ -9,6 +9,10 @@ on OpenWrt.
 
 ## Features
 
+- Quick setup for a common layout: access points send RADIUS over UDP to this
+  device, which forwards everything to one or two upstream RadSec (TLS)
+  servers. It creates the TLS block, client, servers and realm `*` in one
+  step, and can generate a random shared secret for the access points.
 - Pages for global options, TLS, rewrites, clients, servers and realms
   (realms can be reordered by dragging).
 - Overview page: service state, start/stop/restart and autostart, the
@@ -70,6 +74,12 @@ The interface is under **Services → RadSec Proxy**.
 
 A fresh installation of `radsecproxy` reads an external file,
 `/etc/radsecproxy.conf`, that does not exist, so the service fails to start.
+
+For access points behind upstream RadSec servers, use **Quick Setup**: store
+the certificates on **Certificates** (upload them, or create a key and a CSR),
+then fill in **Quick Setup**. It also stops reading `/etc/radsecproxy.conf`.
+
+For other layouts:
 
 1. On **Overview**, click **Stop reading this file** for
    `/etc/radsecproxy.conf` and apply the change. Only the `Include` setting is

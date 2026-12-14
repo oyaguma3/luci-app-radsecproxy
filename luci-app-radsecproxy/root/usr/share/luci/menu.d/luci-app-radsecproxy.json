@@ -26,6 +26,14 @@
 			"path": "radsecproxy/overview"
 		}
 	},
+	"admin/services/radsecproxy/quicksetup": {
+		"title": "Quick Setup",
+		"order": 15,
+		"action": {
+			"type": "view",
+			"path": "radsecproxy/quicksetup"
+		}
+	},
 	"admin/services/radsecproxy/options": {
 		"title": "Global Options",
 		"order": 20,
