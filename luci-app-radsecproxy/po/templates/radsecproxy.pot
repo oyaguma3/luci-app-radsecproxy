@@ -123,6 +123,14 @@ msgid ""
 "%d days are highlighted."
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:596
+msgid "A key is being created. This page shows the request when it is ready."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:228
+msgid "A key or request with this name already exists."
+msgstr ""
+
 #: htdocs/luci-static/resources/radsecproxy/common.js:526
 msgid "A name is required."
 msgstr ""
@@ -250,6 +258,10 @@ msgstr ""
 msgid "CRL check"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:273
+msgid "Cancel"
+msgstr ""
+
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:24
 #: htdocs/luci-static/resources/view/radsecproxy/tls.js:54
 msgid "Certificate file"
@@ -257,6 +269,14 @@ msgstr ""
 
 #: htdocs/luci-static/resources/radsecproxy/peer.js:62
 msgid "Certificate name check"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:337
+msgid "Certificate signing request"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:578
+msgid "Certificate signing requests"
 msgstr ""
 
 #: root/usr/share/luci/menu.d/luci-app-radsecproxy.json:78
@@ -321,9 +341,17 @@ msgstr ""
 msgid "Clients"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:357
+msgid "Close"
+msgstr ""
+
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:83
 msgctxt "connection state"
 msgid "Closed after idle time"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:269
+msgid "Common name (CN)"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:411
@@ -364,6 +392,26 @@ msgstr ""
 
 #: htdocs/luci-static/resources/radsecproxy/common.js:451
 msgid "Could not back up the original configuration: %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:278
+msgid "Create"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:263
+msgid "Create a private key and CSR"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:570
+msgid "Create key and CSR…"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:293
+msgid "Creating a %s key and a CSR. This page shows the request when it is ready."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:308
+msgid "Creating the key…"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/options.js:132
@@ -435,6 +483,10 @@ msgstr ""
 msgid "Delete %s?"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:459
+msgid "Deleting a request does not delete its private key."
+msgstr ""
+
 #: htdocs/luci-static/resources/radsecproxy/peer.js:92
 msgid "Deprecated by radsecproxy; use \"Rewrite in\" instead."
 msgstr ""
@@ -462,12 +514,20 @@ msgstr ""
 msgid "Disabled (not running)"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:355
+msgid "Download"
+msgstr ""
+
 #: htdocs/luci-static/resources/view/radsecproxy/clients.js:26
 msgid "Duplicate interval"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/servers.js:41
 msgid "Dynamic lookup"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:19
+msgid "EC P-256 (recommended)"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:125
@@ -568,6 +628,10 @@ msgstr ""
 msgid "File"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:267
+msgid "File name"
+msgstr ""
+
 #: htdocs/luci-static/resources/view/radsecproxy/options.js:108
 msgid ""
 "File to write the process ID to. Usually not needed, because the OpenWrt "
@@ -634,6 +698,10 @@ msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/options.js:128
 msgid "Key for the HMAC used by VendorKeyHashed and FullyKeyHashed."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:268
+msgid "Key type"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:348
@@ -738,6 +806,10 @@ msgstr ""
 msgid "No files stored yet."
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:432
+msgid "No request created yet."
+msgstr ""
+
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:82
 msgctxt "connection state"
 msgid "No response"
@@ -751,6 +823,10 @@ msgstr ""
 msgid "No stored certificate matches this key"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:448
+msgid "No stored key matches"
+msgstr ""
+
 #: htdocs/luci-static/resources/radsecproxy/peer.js:88
 #: htdocs/luci-static/resources/radsecproxy/peer.js:93
 msgid "None"
@@ -758,6 +834,10 @@ msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:259
 msgid "Not a certificate file"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:250
+msgid "Not a host name or IP address: %s"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:250
@@ -785,12 +865,28 @@ msgstr ""
 msgid "Not set"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:449
+msgid "Not stored yet"
+msgstr ""
+
 #: htdocs/luci-static/resources/radsecproxy/common.js:618
 msgid "Off"
 msgstr ""
 
 #: htdocs/luci-static/resources/radsecproxy/common.js:617
 msgid "On"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:270
+msgid "Optional."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:271
+msgid "Optional. Host names and IP addresses, separated by spaces or commas."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:270
+msgid "Organization (O)"
 msgstr ""
 
 #: htdocs/luci-static/resources/radsecproxy/peer.js:98
@@ -855,6 +951,10 @@ msgid ""
 "by name."
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:23
+msgid "RSA 4096 (can take minutes on slow devices)"
+msgstr ""
+
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:324
 #: htdocs/luci-static/resources/view/radsecproxy/clients.js:14
 #: htdocs/luci-static/resources/view/radsecproxy/options.js:20
@@ -897,6 +997,14 @@ msgstr ""
 msgid ""
 "Reply to accounting requests when there is no accounting server, instead of "
 "ignoring them."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:469
+msgid "Request"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:580
+msgid "Requests created on this device are stored in %s. Their private keys are listed above."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/tls.js:88
@@ -1049,6 +1157,10 @@ msgid ""
 "this option."
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:342
+msgid "Send this request to your certificate authority. When you receive the signed certificate, upload it on this page; it is matched with the private key automatically. Then select both files in the TLS settings."
+msgstr ""
+
 #: htdocs/luci-static/resources/radsecproxy/peer.js:125
 msgid "Server"
 msgstr ""
@@ -1083,6 +1195,10 @@ msgstr ""
 msgid "Shared secret"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:455
+msgid "Show"
+msgstr ""
+
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:79
 msgid "Show secrets"
 msgstr ""
@@ -1093,6 +1209,10 @@ msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:361
 msgid "Show the log (last %d lines)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:471
+msgid "Signed certificate"
 msgstr ""
 
 #: htdocs/luci-static/resources/radsecproxy/common.js:240
@@ -1143,6 +1263,10 @@ msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:297
 msgid "Stored files"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:271
+msgid "Subject alternative names"
 msgstr ""
 
 #: htdocs/luci-static/resources/radsecproxy/peer.js:129
@@ -1201,10 +1325,18 @@ msgstr ""
 msgid "The file was stored as %s."
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:267
+msgid "The files are named <name>.key and <name>.csr."
+msgstr ""
+
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:43
 msgid ""
 "The generated file has a syntax error. A value may contain characters that "
 "cannot be quoted."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:303
+msgid "The key was not created: %s"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:387
@@ -1225,12 +1357,20 @@ msgstr ""
 msgid "The private key does not match the certificate."
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:265
+msgid "The private key is created on this device and stored in %s; it never leaves the device. Send the certificate signing request (CSR) to your certificate authority."
+msgstr ""
+
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:286
 msgid "The private key matches the certificate."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/tls.js:60
 msgid "The private key of the certificate."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:339
+msgid "The private key was stored as %s and the request as %s."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:143
@@ -1291,6 +1431,14 @@ msgstr ""
 msgid "Unreadable certificate"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:438
+msgid "Unreadable request"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:246
+msgid "Up to %d names."
+msgstr ""
+
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:299
 msgid ""
 "Upload certificates, CA certificates, CRLs and private keys in PEM format. "
@@ -1312,12 +1460,28 @@ msgid ""
 "servers that do not select one."
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:226
+msgid "Use letters, digits, \".\", \"_\" and \"-\" (up to 60 characters)."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:237
+msgid "Use letters, digits, spaces and . , _ & ( ) - (up to 64 characters)."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:233
+msgid "Use letters, digits, spaces and . _ : @ * - (up to 64 characters)."
+msgstr ""
+
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:212
 msgid "Used by"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:200
 msgid "Used by a TLS block"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:269
+msgid "Usually the host name of this device, or the name your certificate authority asks for."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:211

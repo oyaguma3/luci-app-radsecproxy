@@ -11,10 +11,15 @@
 // Certificate files are uploaded through cgi-io to one fixed temporary file
 // and then moved by importFile() to CERT_DIR or KEY_DIR, depending on their
 // contents. LuCI sessions thus need no file access to those directories.
+//
+// Private keys and certificate signing requests (CSRs) can also be created
+// here. Key generation can take minutes on slow devices (RSA 4096), so it
+// runs as a background job in JOB_DIR; getKeyJob() moves the finished key
+// to KEY_DIR and the CSR to CSR_DIR.
 
 'use strict';
 
-import { access, stat, readfile, writefile, mkdir, chmod, glob, popen, lsdir, unlink } from 'fs';
+import { access, stat, readfile, writefile, mkdir, rmdir, chmod, glob, popen, lsdir, unlink } from 'fs';
 import { cursor } from 'uci';
 import { connect } from 'ubus';
 import { init_enabled, init_action } from 'luci.sys';
@@ -28,11 +33,34 @@ const BACKUP_FILE = `${BACKUP_DIR}/radsecproxy.uci.orig`;
 const BASE_DIR = '/etc/radsecproxy';
 const CERT_DIR = `${BASE_DIR}/certs`;
 const KEY_DIR = `${BASE_DIR}/private`;
+const CSR_DIR = `${BASE_DIR}/csr`;
+const JOB_DIR = '/tmp/radsecproxy-keygen';
 const UPLOAD_FILE = '/tmp/radsecproxy-upload';
 const UPLOAD_MAX_BYTES = 1048576;
 const FILE_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const TLS_FILE_OPTIONS = [ 'CACertificateFile', 'certificateFile', 'certificateKeyFile' ];
 const MAX_CERTS_PER_FILE = 32;
+
+// Key types offered for new keys: genpkey options and the CSR digest.
+const KEY_TYPES = {
+	'ec-p256': { args: '-algorithm EC -pkeyopt ec_paramgen_curve:P-256 -pkeyopt ec_param_enc:named_curve', md: 'sha256' },
+	'ec-p384': { args: '-algorithm EC -pkeyopt ec_paramgen_curve:P-384 -pkeyopt ec_param_enc:named_curve', md: 'sha384' },
+	'rsa-2048': { args: '-algorithm RSA -pkeyopt rsa_keygen_bits:2048', md: 'sha256' },
+	'rsa-3072': { args: '-algorithm RSA -pkeyopt rsa_keygen_bits:3072', md: 'sha256' },
+	'rsa-4096': { args: '-algorithm RSA -pkeyopt rsa_keygen_bits:4096', md: 'sha256' }
+};
+
+// Base name of a new key/CSR pair; ".key" and ".csr" are appended.
+const BASE_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,59}$/;
+// Subject values are written to an OpenSSL config file, so characters that
+// the config syntax interprets ($ \ # " ' and line breaks) are not allowed.
+const CN_RE = /^[A-Za-z0-9*]([A-Za-z0-9 ._:@*-]{0,62}[A-Za-z0-9._*-])?$/;
+const ORG_RE = /^[A-Za-z0-9]([A-Za-z0-9 .,_&()-]{0,62}[A-Za-z0-9.)])?$/;
+const DNS_RE = /^(\*\.)?[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$/;
+const MAX_SAN = 16;
+// A job without a result after this time is treated as failed.
+const JOB_MAX_SECONDS = 1800;
+const CSR_MAX_BYTES = 16384;
 
 const INCLUDE_MAX_FILES = 16;
 const INCLUDE_MAX_BYTES = 65536;
@@ -62,6 +90,13 @@ function readLimited(path, limit) {
 		return { content: substr(data, 0, limit), truncated: true };
 
 	return { content: data, truncated: false };
+}
+
+// Whether a string matches a pattern as a whole. ucode patterns treat ^ and
+// $ as line anchors, so strings with control characters (line breaks) are
+// rejected first.
+function matches(v, re) {
+	return type(v) == 'string' && !match(v, /[[:cntrl:]]/) && match(v, re) != null;
 }
 
 function shellquote(s) {
@@ -213,7 +248,131 @@ function tlsReferences() {
 function isManagedPath(path) {
 	const m = match(path, /^(.*)\/([^\/]+)$/);
 
-	return m != null && (m[1] == CERT_DIR || m[1] == KEY_DIR) && match(m[2], FILE_NAME_RE) != null;
+	return m != null && matches(path, /./) && (m[1] in [ CERT_DIR, KEY_DIR, CSR_DIR ]) && matches(m[2], FILE_NAME_RE);
+}
+
+// Details of a CSR: subject, subjectAltName, key type and public key hash.
+function csrDetails(path) {
+	const q = shellquote(path);
+	const info = fileInfo(path);
+	const subj = run(`openssl req -in ${q} -noout -subject -nameopt RFC2253`);
+
+	if (subj.code != 0)
+		return { ...info, error: 'Unable to parse the request' };
+
+	info.subject = replace(trim(subj.out), /^subject=/, '');
+
+	const text = split(run(`openssl req -in ${q} -noout -text`).out, '\n');
+
+	for (let i = 0; i < length(text); i++) {
+		const line = trim(text[i]);
+		let m;
+
+		if ((m = match(line, /^Public Key Algorithm: (.*)$/)))
+			info.algorithm = m[1];
+		else if ((m = match(line, /^Public-Key: \((\d+) bit\)$/)))
+			info.bits = +m[1];
+		else if ((m = match(line, /^NIST CURVE: (.*)$/)))
+			info.curve = m[1];
+		else if (line == 'X509v3 Subject Alternative Name:' && i + 1 < length(text))
+			info.san = trim(text[i + 1]);
+	}
+
+	const pk = run(`openssl req -in ${q} -noout -pubkey | sha256sum`);
+	info.pubkey = (pk.code == 0) ? substr(pk.out, 0, 64) : null;
+	info.pem = readLimited(path, CSR_MAX_BYTES).content;
+
+	return info;
+}
+
+// Check the subjectAltName entries and turn them into config syntax.
+function sanEntries(values) {
+	const out = [];
+
+	for (let v in values) {
+		if (!matches(v, /./))
+			return null;
+
+		if (iptoarr(v))
+			push(out, `IP:${v}`);
+		else if (length(v) <= 253 && matches(v, DNS_RE))
+			push(out, `DNS:${v}`);
+		else
+			return null;
+	}
+
+	return out;
+}
+
+// Write a file with the given mode (rpcd runs with umask 077).
+function writeMode(path, data, mode) {
+	if (!writefile(path, data))
+		return false;
+
+	chmod(path, mode);
+
+	return true;
+}
+
+function removeJob() {
+	for (let name in lsdir(JOB_DIR) ?? [])
+		unlink(`${JOB_DIR}/${name}`);
+
+	rmdir(JOB_DIR);
+}
+
+// The state of the key generation job; a finished job is moved into place.
+function keyJob() {
+	if (!stat(JOB_DIR))
+		return { state: 'none' };
+
+	const name = trim(readfile(`${JOB_DIR}/name`) ?? '');
+	const done = readfile(`${JOB_DIR}/done`);
+	const started = stat(`${JOB_DIR}/name`)?.mtime ?? 0;
+
+	if (done == null) {
+		if (time() - started < JOB_MAX_SECONDS)
+			return { state: 'running', name };
+
+		removeJob();
+		return { state: 'failed', name, error: 'Key generation did not finish' };
+	}
+
+	if (+trim(done) != 0) {
+		const err = trim(readfile(`${JOB_DIR}/err`, 1024) ?? '');
+		removeJob();
+		return { state: 'failed', name, error: err || 'Key generation failed' };
+	}
+
+	const key = `${KEY_DIR}/${name}.key`;
+	const csr = `${CSR_DIR}/${name}.csr`;
+	const keyData = readfile(`${JOB_DIR}/key.pem`);
+	const csrData = readfile(`${JOB_DIR}/req.csr`);
+
+	if (!matches(name, BASE_NAME_RE) || keyData == null || csrData == null) {
+		removeJob();
+		return { state: 'failed', name, error: 'The generated files are missing' };
+	}
+
+	if (stat(key) || stat(csr)) {
+		removeJob();
+		return { state: 'failed', name, error: 'A file with this name was stored in the meantime' };
+	}
+
+	ensureDir(BASE_DIR, 0o755);
+	ensureDir(KEY_DIR, 0o700);
+	ensureDir(CSR_DIR, 0o755);
+
+	const ok = writeMode(key, keyData, 0o600) && writeMode(csr, csrData, 0o644);
+	removeJob();
+
+	if (!ok) {
+		unlink(key);
+		unlink(csr);
+		return { state: 'failed', name, error: 'Unable to store the files' };
+	}
+
+	return { state: 'done', name, key, csr: csrDetails(csr) };
 }
 
 function serviceInstance() {
@@ -456,7 +615,13 @@ const methods = {
 			for (let f in files)
 				f.used_by = map(filter(refs, r => r.path == f.path), r => ({ block: r.block, option: r.option }));
 
-			return { cert_dir: CERT_DIR, key_dir: KEY_DIR, upload_file: UPLOAD_FILE, files };
+			const csrs = map(sort(lsdir(CSR_DIR) ?? []), (name) => ({ name, ...csrDetails(`${CSR_DIR}/${name}`) }));
+
+			return {
+				cert_dir: CERT_DIR, key_dir: KEY_DIR, csr_dir: CSR_DIR, upload_file: UPLOAD_FILE,
+				hostname: trim(readfile('/proc/sys/kernel/hostname') ?? ''),
+				files, csrs
+			};
 		}
 	},
 
@@ -472,7 +637,7 @@ const methods = {
 			if (!upload || upload.type != 'file')
 				return { error: 'No uploaded file' };
 
-			if (type(name) != 'string' || !match(name, FILE_NAME_RE)) {
+			if (!matches(name, FILE_NAME_RE)) {
 				unlink(UPLOAD_FILE);
 				return { error: 'Invalid file name' };
 			}
@@ -526,6 +691,94 @@ const methods = {
 			chmod(dest, mode);
 
 			return { path: dest, kind: info.kind };
+		}
+	},
+
+	// Start creating a private key and a CSR for it. The files are named
+	// <name>.key and <name>.csr; existing files are never replaced.
+	createKey: {
+		args: { name: 'name', type: 'type', cn: 'cn', org: 'org', san: [] },
+		call: function(request) {
+			const a = request.args;
+			const kt = KEY_TYPES[a.type];
+			const san = (type(a.san) == 'array') ? a.san : [];
+
+			if (!matches(a.name, BASE_NAME_RE))
+				return { error: 'Invalid file name' };
+
+			if (!kt)
+				return { error: 'Invalid key type' };
+
+			if (!matches(a.cn, CN_RE))
+				return { error: 'Invalid common name' };
+
+			if (a.org != null && a.org != '' && !matches(a.org, ORG_RE))
+				return { error: 'Invalid organization' };
+
+			if (length(san) > MAX_SAN || length(filter(san, v => type(v) != 'string')))
+				return { error: 'Invalid subject alternative names' };
+
+			const sanConf = sanEntries(san);
+
+			if (sanConf == null)
+				return { error: 'Invalid subject alternative names' };
+
+			if (stat(`${KEY_DIR}/${a.name}.key`) || stat(`${CSR_DIR}/${a.name}.csr`))
+				return { error: 'A file with this name already exists' };
+
+			const job = keyJob();
+
+			if (job.state == 'running')
+				return { error: 'Another key is being created' };
+
+			// Created with mode 0700 because of the umask of rpcd.
+			if (!mkdir(JOB_DIR))
+				return { error: 'Unable to create the work directory' };
+
+			let conf = `[req]\nprompt = no\ndefault_md = ${kt.md}\ndistinguished_name = dn\n`;
+
+			if (length(sanConf))
+				conf += 'req_extensions = ext\n';
+
+			conf += `[dn]\nCN = ${a.cn}\n`;
+
+			if (a.org)
+				conf += `O = ${a.org}\n`;
+
+			if (length(sanConf))
+				conf += `[ext]\nsubjectAltName = ${join(',', sanConf)}\n`;
+
+			// Only fixed paths and the options of KEY_TYPES reach the shell.
+			const script = `umask 077
+cd ${JOB_DIR} || exit 1
+openssl genpkey ${kt.args} -quiet -out key.pem 2>err &&
+openssl req -new -key key.pem -config req.cnf -out req.csr 2>>err
+echo $? > done.tmp && mv done.tmp done
+`;
+
+			if (!writefile(`${JOB_DIR}/req.cnf`, conf) || !writefile(`${JOB_DIR}/run.sh`, script) ||
+			    !writefile(`${JOB_DIR}/name`, a.name)) {
+				removeJob();
+				return { error: 'Unable to prepare the key generation' };
+			}
+
+			const p = popen(`sh ${JOB_DIR}/run.sh >/dev/null 2>&1 </dev/null &`, 'r');
+
+			if (!p) {
+				removeJob();
+				return { error: 'Unable to start the key generation' };
+			}
+
+			p.close();
+
+			return { started: true, name: a.name };
+		}
+	},
+
+	// The state of the key generation; moves finished files into place.
+	getKeyJob: {
+		call: function() {
+			return keyJob();
 		}
 	},
 

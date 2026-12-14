@@ -13,7 +13,7 @@
 				"/tmp/radsecproxy-upload": [ "write" ]
 			},
 			"ubus": {
-				"luci.radsecproxy": [ "setService", "backup", "importFile", "discardUpload", "removeFile" ]
+				"luci.radsecproxy": [ "setService", "backup", "importFile", "discardUpload", "removeFile", "createKey", "getKeyJob" ]
 			},
 			"uci": [ "radsecproxy" ]
 		}

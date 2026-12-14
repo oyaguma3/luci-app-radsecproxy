@@ -21,6 +21,9 @@ on OpenWrt.
   `/etc/radsecproxy/certs` and the root-only `/etc/radsecproxy/private`), see
   expiry dates and which TLS block uses each file, check that keys match
   certificates, and delete unused files. Private keys are never displayed.
+  A private key (EC P-256/P-384 or RSA 2048/3072/4096) and a certificate
+  signing request can also be created on the device, so that the key never
+  leaves it; the signed certificate is then matched with the key on upload.
 - Existing configurations are respected: files pulled in with `Include` are
   shown read-only and never converted, options this interface does not edit
   are kept, and only the options you change are rewritten.
@@ -108,7 +111,8 @@ reordered by dragging.
 |---|---|
 | `/etc/config/radsecproxy` | UCI configuration (owned by the `radsecproxy` package) |
 | `/etc/radsecproxy/certs/` | Uploaded certificates, CA certificates and CRLs |
-| `/etc/radsecproxy/private/` | Uploaded private keys (root only) |
+| `/etc/radsecproxy/private/` | Uploaded or created private keys (root only) |
+| `/etc/radsecproxy/csr/` | Certificate signing requests created on the device |
 | `/etc/radsecproxy/backup/` | Backup of the original UCI file |
 
 `/etc/radsecproxy/` is kept across system upgrades. Removing the package does

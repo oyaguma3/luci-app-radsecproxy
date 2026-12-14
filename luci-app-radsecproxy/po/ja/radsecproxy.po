@@ -110,6 +110,14 @@ msgstr "Include で指定したファイルがありません。下の「外部�
 msgid "A file used by a TLS block cannot be deleted. Certificates expiring within %d days are highlighted."
 msgstr "TLS ブロックが使用中のファイルは削除できません。%d 日以内に期限が切れる証明書は強調表示します。"
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:596
+msgid "A key is being created. This page shows the request when it is ready."
+msgstr "鍵を作成中です。できあがると、この画面に CSR を表示します。"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:228
+msgid "A key or request with this name already exists."
+msgstr "この名前の鍵か CSR がすでにあります。"
+
 #: htdocs/luci-static/resources/radsecproxy/common.js:526
 msgid "A name is required."
 msgstr "名前は必須です。"
@@ -214,6 +222,10 @@ msgstr "相手の証明書を検証する CA 証明書（CRL を含めること�
 msgid "CRL check"
 msgstr "CRL の検査"
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:273
+msgid "Cancel"
+msgstr "キャンセル"
+
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:24
 #: htdocs/luci-static/resources/view/radsecproxy/tls.js:54
 msgid "Certificate file"
@@ -222,6 +234,14 @@ msgstr "証明書ファイル"
 #: htdocs/luci-static/resources/radsecproxy/peer.js:62
 msgid "Certificate name check"
 msgstr "証明書の名前の検査"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:337
+msgid "Certificate signing request"
+msgstr "証明書署名要求（CSR）"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:578
+msgid "Certificate signing requests"
+msgstr "証明書署名要求（CSR）"
 
 #: root/usr/share/luci/menu.d/luci-app-radsecproxy.json:78
 msgid "Certificates"
@@ -272,10 +292,18 @@ msgstr "クライアント"
 msgid "Clients"
 msgstr "クライアント"
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:357
+msgid "Close"
+msgstr "閉じる"
+
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:83
 msgctxt "connection state"
 msgid "Closed after idle time"
 msgstr "無通信のため切断"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:269
+msgid "Common name (CN)"
+msgstr "コモンネーム（CN）"
 
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:411
 msgid "Configuration check"
@@ -316,6 +344,26 @@ msgstr "内容"
 #: htdocs/luci-static/resources/radsecproxy/common.js:451
 msgid "Could not back up the original configuration: %s"
 msgstr "元の設定をバックアップできませんでした: %s"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:278
+msgid "Create"
+msgstr "作成"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:263
+msgid "Create a private key and CSR"
+msgstr "秘密鍵と CSR の作成"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:570
+msgid "Create key and CSR…"
+msgstr "鍵と CSR を作成…"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:293
+msgid "Creating a %s key and a CSR. This page shows the request when it is ready."
+msgstr "%s の鍵と CSR を作成しています。できあがると、この画面に CSR を表示します。"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:308
+msgid "Creating the key…"
+msgstr "鍵を作成しています…"
 
 #: htdocs/luci-static/resources/view/radsecproxy/options.js:132
 msgid "Dedicated syslog facility for F-Ticks messages, e.g. <code>x-syslog:///LOG_LOCAL5</code>. File URLs are not supported."
@@ -380,6 +428,10 @@ msgstr "削除"
 msgid "Delete %s?"
 msgstr "%s を削除しますか？"
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:459
+msgid "Deleting a request does not delete its private key."
+msgstr "CSR を削除しても、秘密鍵は削除されません。"
+
 #: htdocs/luci-static/resources/radsecproxy/peer.js:92
 msgid "Deprecated by radsecproxy; use \"Rewrite in\" instead."
 msgstr "radsecproxy では非推奨です。代わりに「受信時の書き換え」を使ってください。"
@@ -404,6 +456,10 @@ msgstr "無効"
 msgid "Disabled (not running)"
 msgstr "無効（停止中）"
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:355
+msgid "Download"
+msgstr "ダウンロード"
+
 #: htdocs/luci-static/resources/view/radsecproxy/clients.js:26
 msgid "Duplicate interval"
 msgstr "重複判定の期間"
@@ -411,6 +467,10 @@ msgstr "重複判定の期間"
 #: htdocs/luci-static/resources/view/radsecproxy/servers.js:41
 msgid "Dynamic lookup"
 msgstr "動的検索"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:19
+msgid "EC P-256 (recommended)"
+msgstr "EC P-256（推奨）"
 
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:125
 msgid "Enable autostart"
@@ -508,6 +568,10 @@ msgstr "F-Ticks の syslog ファシリティ"
 msgid "File"
 msgstr "ファイル"
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:267
+msgid "File name"
+msgstr "ファイル名"
+
 #: htdocs/luci-static/resources/view/radsecproxy/options.js:108
 msgid "File to write the process ID to. Usually not needed, because the OpenWrt service manager (procd) supervises the process."
 msgstr "プロセス ID を書き込むファイル。OpenWrt のサービス管理（procd）がプロセスを監視するので、通常は不要です。"
@@ -567,6 +631,10 @@ msgstr "発行者: %s"
 #: htdocs/luci-static/resources/view/radsecproxy/options.js:128
 msgid "Key for the HMAC used by VendorKeyHashed and FullyKeyHashed."
 msgstr "VendorKeyHashed と FullyKeyHashed で使う HMAC の鍵。"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:268
+msgid "Key type"
+msgstr "鍵の種類"
 
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:348
 msgid "Last event"
@@ -664,6 +732,10 @@ msgstr "外部設定ファイルは使っていません。すべての設定を
 msgid "No files stored yet."
 msgstr "保存されたファイルはまだありません。"
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:432
+msgid "No request created yet."
+msgstr "まだ CSR を作成していません。"
+
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:82
 msgctxt "connection state"
 msgid "No response"
@@ -677,6 +749,10 @@ msgstr "サーバーが設定されていません。"
 msgid "No stored certificate matches this key"
 msgstr "この鍵に対応する証明書は保存されていません"
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:448
+msgid "No stored key matches"
+msgstr "対応する秘密鍵がありません"
+
 #: htdocs/luci-static/resources/radsecproxy/peer.js:88
 #: htdocs/luci-static/resources/radsecproxy/peer.js:93
 msgid "None"
@@ -685,6 +761,10 @@ msgstr "なし"
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:259
 msgid "Not a certificate file"
 msgstr "証明書ファイルではありません"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:250
+msgid "Not a host name or IP address: %s"
+msgstr "ホスト名でも IP アドレスでもありません: %s"
 
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:250
 msgid "Not a private key"
@@ -711,6 +791,10 @@ msgstr "停止中"
 msgid "Not set"
 msgstr "未設定"
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:449
+msgid "Not stored yet"
+msgstr "まだ保存されていません"
+
 #: htdocs/luci-static/resources/radsecproxy/common.js:618
 msgid "Off"
 msgstr "オフ"
@@ -718,6 +802,18 @@ msgstr "オフ"
 #: htdocs/luci-static/resources/radsecproxy/common.js:617
 msgid "On"
 msgstr "オン"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:270
+msgid "Optional."
+msgstr "任意です。"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:271
+msgid "Optional. Host names and IP addresses, separated by spaces or commas."
+msgstr "任意です。ホスト名と IP アドレスを、空白かコンマで区切って入力します。"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:270
+msgid "Organization (O)"
+msgstr "組織名（O）"
 
 #: htdocs/luci-static/resources/radsecproxy/peer.js:98
 msgid "Overrides the global setting for messages sent to this client (1-255)."
@@ -776,6 +872,10 @@ msgstr "このプロキシへリクエストを送れる RADIUS クライアン�
 msgid "RADIUS servers or proxies that requests are forwarded to. Realms select them by name."
 msgstr "リクエストの転送先となる RADIUS サーバーやプロキシ。レルムから名前で選びます。"
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:23
+msgid "RSA 4096 (can take minutes on slow devices)"
+msgstr "RSA 4096（性能の低い機器では数分かかることがあります）"
+
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:324
 #: htdocs/luci-static/resources/view/radsecproxy/clients.js:14
 #: htdocs/luci-static/resources/view/radsecproxy/options.js:20
@@ -817,6 +917,14 @@ msgstr "応答メッセージ"
 #: htdocs/luci-static/resources/view/radsecproxy/realms.js:38
 msgid "Reply to accounting requests when there is no accounting server, instead of ignoring them."
 msgstr "アカウンティングサーバーがないとき、アカウンティング要求を無視せずに応答します。"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:469
+msgid "Request"
+msgstr "CSR"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:580
+msgid "Requests created on this device are stored in %s. Their private keys are listed above."
+msgstr "この機器で作成した CSR は %s に保存されます。対応する秘密鍵は、上の一覧にあります。"
 
 #: htdocs/luci-static/resources/view/radsecproxy/tls.js:88
 msgid "Require the peer certificate to have at least one of these certificate policies."
@@ -939,6 +1047,10 @@ msgstr "自己署名"
 msgid "Send Status-Server messages to check that the server is alive. Only use this if the server supports it. The OpenWrt service only supports on and off for this option."
 msgstr "Status-Server メッセージを送って、サーバーが動いているかを確かめます。サーバーが対応している場合だけ使ってください。OpenWrt のサービスでは、オンとオフだけが使えます。"
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:342
+msgid "Send this request to your certificate authority. When you receive the signed certificate, upload it on this page; it is matched with the private key automatically. Then select both files in the TLS settings."
+msgstr "この CSR を認証局に送ってください。署名済みの証明書を受け取ったら、このページでアップロードしてください。秘密鍵との対応は自動で確かめます。そのあと、TLS 設定で両方のファイルを選んでください。"
+
 #: htdocs/luci-static/resources/radsecproxy/peer.js:125
 msgid "Server"
 msgstr "サーバー"
@@ -969,6 +1081,10 @@ msgstr "確認が必要な設定"
 msgid "Shared secret"
 msgstr "共有鍵"
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:455
+msgid "Show"
+msgstr "表示"
+
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:79
 msgid "Show secrets"
 msgstr "秘密値を表示"
@@ -980,6 +1096,10 @@ msgstr "生成された設定を表示"
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:361
 msgid "Show the log (last %d lines)"
 msgstr "ログを表示（直近 %d 行）"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:471
+msgid "Signed certificate"
+msgstr "署名済みの証明書"
 
 #: htdocs/luci-static/resources/radsecproxy/common.js:240
 msgid "Single quotes and line breaks are not allowed."
@@ -1025,6 +1145,10 @@ msgstr "エラーで停止（終了コード %d）"
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:297
 msgid "Stored files"
 msgstr "保存済みのファイル"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:271
+msgid "Subject alternative names"
+msgstr "サブジェクト代替名（SAN）"
 
 #: htdocs/luci-static/resources/radsecproxy/peer.js:129
 #: htdocs/luci-static/resources/view/radsecproxy/tls.js:37
@@ -1077,9 +1201,17 @@ msgstr "ファイルを保存できませんでした: %s"
 msgid "The file was stored as %s."
 msgstr "ファイルを %s として保存しました。"
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:267
+msgid "The files are named <name>.key and <name>.csr."
+msgstr "ファイル名は <名前>.key と <名前>.csr になります。"
+
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:43
 msgid "The generated file has a syntax error. A value may contain characters that cannot be quoted."
 msgstr "生成されたファイルに構文エラーがあります。値に、引用符で囲めない文字が含まれている可能性があります。"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:303
+msgid "The key was not created: %s"
+msgstr "鍵を作成できませんでした: %s"
 
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:387
 msgid "The original configuration file was backed up to %s on %s."
@@ -1097,6 +1229,10 @@ msgstr "秘密鍵が証明書に対応していないか、読み込めません
 msgid "The private key does not match the certificate."
 msgstr "秘密鍵は証明書に対応していません。"
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:265
+msgid "The private key is created on this device and stored in %s; it never leaves the device. Send the certificate signing request (CSR) to your certificate authority."
+msgstr "秘密鍵はこの機器の上で作成して %s に保存し、機器の外には出しません。証明書署名要求（CSR）を認証局に送ってください。"
+
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:286
 msgid "The private key matches the certificate."
 msgstr "秘密鍵は証明書に対応しています。"
@@ -1104,6 +1240,10 @@ msgstr "秘密鍵は証明書に対応しています。"
 #: htdocs/luci-static/resources/view/radsecproxy/tls.js:60
 msgid "The private key of the certificate."
 msgstr "証明書の秘密鍵。"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:339
+msgid "The private key was stored as %s and the request as %s."
+msgstr "秘密鍵を %s に、CSR を %s に保存しました。"
 
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:143
 msgid "The private key was stored as %s."
@@ -1153,6 +1293,14 @@ msgstr "不明な内容"
 msgid "Unreadable certificate"
 msgstr "読み込めない証明書"
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:438
+msgid "Unreadable request"
+msgstr "読み取れない CSR"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:246
+msgid "Up to %d names."
+msgstr "%d 個までです。"
+
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:299
 msgid "Upload certificates, CA certificates, CRLs and private keys in PEM format. Certificates are stored in %s and private keys in %s, which is readable by root only. Private keys are never shown here."
 msgstr "PEM 形式の証明書、CA 証明書、CRL、秘密鍵をアップロードします。証明書は %s に、秘密鍵は root だけが読める %s に保存します。秘密鍵の中身はここには表示しません。"
@@ -1169,6 +1317,18 @@ msgstr ""
 msgid "Use <code>default</code> to apply this block to all TLS/DTLS clients and servers that do not select one."
 msgstr "<code>default</code> にすると、TLS ブロックを指定していないすべての TLS・DTLS のクライアントとサーバーに適用されます。"
 
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:226
+msgid "Use letters, digits, \".\", \"_\" and \"-\" (up to 60 characters)."
+msgstr "英数字と「.」「_」「-」を使ってください（60文字まで）。"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:237
+msgid "Use letters, digits, spaces and . , _ & ( ) - (up to 64 characters)."
+msgstr "英数字、空白と . , _ & ( ) - を使ってください（64文字まで）。"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:233
+msgid "Use letters, digits, spaces and . _ : @ * - (up to 64 characters)."
+msgstr "英数字、空白と . _ : @ * - を使ってください（64文字まで）。"
+
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:212
 msgid "Used by"
 msgstr "使用元"
@@ -1176,6 +1336,10 @@ msgstr "使用元"
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:200
 msgid "Used by a TLS block"
 msgstr "TLS ブロックが使用中"
+
+#: htdocs/luci-static/resources/view/radsecproxy/certificates.js:269
+msgid "Usually the host name of this device, or the name your certificate authority asks for."
+msgstr "通常はこの機器のホスト名か、認証局から指定された名前です。"
 
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:211
 msgid "Valid until"

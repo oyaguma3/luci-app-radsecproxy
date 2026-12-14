@@ -10,7 +10,64 @@
  * and show their expiry, which tls block uses them and whether keys match
  * certificates. Uploads go to one temporary file; the plugin then moves the
  * file to the certificate or private key directory depending on its contents.
+ * A private key and a certificate signing request (CSR) can also be created
+ * on the device, so that the key never leaves it.
  */
+
+/* Key types for new keys (the plugin maps them to openssl options). */
+const KEY_TYPES = [
+	[ 'ec-p256', 'EC P-256', () => _('EC P-256 (recommended)') ],
+	[ 'ec-p384', 'EC P-384', () => 'EC P-384' ],
+	[ 'rsa-2048', 'RSA 2048', () => 'RSA 2048' ],
+	[ 'rsa-3072', 'RSA 3072', () => 'RSA 3072' ],
+	[ 'rsa-4096', 'RSA 4096', () => _('RSA 4096 (can take minutes on slow devices)') ]
+];
+
+/* The same patterns as in the plugin, which checks them again. */
+const BASE_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,59}$/;
+const CN_RE = /^[A-Za-z0-9*]([A-Za-z0-9 ._:@*-]{0,62}[A-Za-z0-9._*-])?$/;
+const ORG_RE = /^[A-Za-z0-9]([A-Za-z0-9 .,_&()-]{0,62}[A-Za-z0-9.)])?$/;
+const DNS_RE = /^(\*\.)?[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$/;
+const IPV4_RE = /^((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/;
+const MAX_SAN = 16;
+
+/* Subject alternative names typed by the user: separated by spaces or commas. */
+function splitSan(value) {
+	return String(value ?? '').split(/[\s,]+/).filter(v => v !== '');
+}
+
+function validSan(v) {
+	if (v.includes(':'))
+		return /^[0-9A-Fa-f:.]+$/.test(v);
+
+	return IPV4_RE.test(v) || (v.length <= 253 && DNS_RE.test(v) && !/^[\d.]+$/.test(v));
+}
+
+/* Key type of a CSR as a short text, e.g. "EC P-256" or "RSA 4096". */
+function csrKeyType(csr) {
+	if (csr.curve)
+		return 'EC %s'.format(csr.curve);
+
+	if (csr.algorithm === 'rsaEncryption' && csr.bits)
+		return 'RSA %d'.format(csr.bits);
+
+	return csr.algorithm ?? '?';
+}
+
+/* Save text as a file in the browser. */
+function download(name, text) {
+	const url = URL.createObjectURL(new Blob([ text ], { type: 'application/pkcs10' }));
+	const a = E('a', { 'href': url, 'download': name, 'style': 'display:none' });
+
+	document.body.appendChild(a);
+	a.click();
+	a.remove();
+	window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function sleep(ms) {
+	return new Promise(resolve => window.setTimeout(resolve, ms));
+}
 
 const STATE_STYLE = {
 	expired: 'color:#c00;font-weight:bold',
@@ -98,10 +155,12 @@ function describeFile(file, files) {
 
 return common.RadsecView.extend({
 	load() {
-		return Promise.all([
+		/* Collect a finished key job first, so that its files are listed. */
+		return L.resolveDefault(common.callGetKeyJob(), { state: 'none' }).then(job => Promise.all([
 			common.callGetCertificates(),
-			uci.load('radsecproxy')
-		]);
+			uci.load('radsecproxy'),
+			job
+		]));
 	},
 
 	refresh() {
@@ -149,6 +208,155 @@ return common.RadsecView.extend({
 
 			ui.addTimeLimitedNotification(null, msgs, 10000, 'info');
 		}).then(() => this.refresh());
+	},
+
+	/* --- Create a key and CSR ------------------------------------------ */
+
+	nameInUse(name) {
+		return this.data.files.some(f => f.managed && f.name === name + '.key') ||
+			(this.data.csrs ?? []).some(c => c.name === name + '.csr');
+	},
+
+	handleCreateKey(ev) {
+		const host = this.data.hostname ?? '';
+		const fields = {
+			name: new ui.Textfield(sanitizeName(host || 'radsecproxy').replace(/\.pem$/, ''), {
+				validate: (v) => {
+					if (!BASE_NAME_RE.test(v))
+						return _('Use letters, digits, ".", "_" and "-" (up to 60 characters).');
+
+					return this.nameInUse(v) ? _('A key or request with this name already exists.') : true;
+				}
+			}),
+			type: new ui.Select('ec-p256', Object.fromEntries(KEY_TYPES.map(([ k, , l ]) => [ k, l() ])), { sort: false }),
+			cn: new ui.Textfield(CN_RE.test(host) ? host : '', {
+				validate: v => CN_RE.test(v) || _('Use letters, digits, spaces and . _ : @ * - (up to 64 characters).')
+			}),
+			org: new ui.Textfield('', {
+				optional: true,
+				validate: v => v === '' || ORG_RE.test(v) || _('Use letters, digits, spaces and . , _ & ( ) - (up to 64 characters).')
+			}),
+			san: new ui.Textfield('', {
+				optional: true,
+				placeholder: 'radsec.example.org 192.0.2.1',
+				validate: (v) => {
+					const list = splitSan(v);
+
+					if (list.length > MAX_SAN)
+						return _('Up to %d names.').format(MAX_SAN);
+
+					const bad = list.find(x => !validSan(x));
+
+					return bad ? _('Not a host name or IP address: %s').format(bad) : true;
+				}
+			})
+		};
+
+		const row = (label, widget, description) => E('div', { 'class': 'cbi-value' }, [
+			E('label', { 'class': 'cbi-value-title' }, [ label ]),
+			E('div', { 'class': 'cbi-value-field' }, [
+				widget.render(),
+				description ? note([ description ]) : E([])
+			])
+		]);
+
+		ui.showModal(_('Create a private key and CSR'), [
+			E('p', {}, [
+				_('The private key is created on this device and stored in %s; it never leaves the device. Send the certificate signing request (CSR) to your certificate authority.').format(this.data.key_dir)
+			]),
+			row(_('File name'), fields.name, _('The files are named <name>.key and <name>.csr.')),
+			row(_('Key type'), fields.type),
+			row(_('Common name (CN)'), fields.cn, _('Usually the host name of this device, or the name your certificate authority asks for.')),
+			row(_('Organization (O)'), fields.org, _('Optional.')),
+			row(_('Subject alternative names'), fields.san, _('Optional. Host names and IP addresses, separated by spaces or commas.')),
+			E('div', { 'class': 'right' }, [
+				E('button', { 'class': 'cbi-button', 'click': ui.hideModal }, [ _('Cancel') ]),
+				' ',
+				E('button', {
+					'class': 'cbi-button cbi-button-positive',
+					'click': ui.createHandlerFn(this, 'handleCreateSubmit', fields)
+				}, [ _('Create') ])
+			])
+		]);
+	},
+
+	handleCreateSubmit(fields, ev) {
+		for (const w of Object.values(fields))
+			w.triggerValidation?.();
+
+		if (Object.values(fields).some(w => w.isValid && !w.isValid()))
+			return;
+
+		const type = fields.type.getValue();
+		const label = KEY_TYPES.find(([ k ]) => k === type)?.[1] ?? type;
+
+		this.showCreating(_('Creating a %s key and a CSR. This page shows the request when it is ready.').format(label));
+
+		return common.callCreateKey(fields.name.getValue(), type, fields.cn.getValue(),
+			fields.org.getValue() ?? '', splitSan(fields.san.getValue())).then((res) => {
+			if (res?.error)
+				return { state: 'failed', error: res.error };
+
+			return this.waitKeyJob();
+		}).then(job => this.showJobResult(job)).catch((err) => {
+			ui.hideModal();
+			ui.addNotification(null, E('p', _('The key was not created: %s').format(err.message)), 'error');
+		}).then(() => this.refresh());
+	},
+
+	showCreating(text) {
+		ui.showModal(_('Creating the key…'), [ E('p', { 'class': 'spinning' }, [ text ]) ]);
+	},
+
+	/* Wait until the key job is no longer running. */
+	waitKeyJob() {
+		return common.callGetKeyJob().then((job) => {
+			if (job?.state === 'running')
+				return sleep(1000).then(() => this.waitKeyJob());
+
+			return job;
+		});
+	},
+
+	showJobResult(job) {
+		if (job?.state === 'done') {
+			this.showCsr(job.csr, job.key);
+			return;
+		}
+
+		ui.hideModal();
+
+		if (job?.state === 'failed')
+			ui.addNotification(null, E('p', _('The key was not created: %s').format(job.error)), 'error');
+	},
+
+	/* Show a CSR with download; key is the new key's path after creation. */
+	showCsr(csr, key) {
+		const pem = csr?.pem ?? '';
+
+		ui.showModal(_('Certificate signing request'), [
+			key
+				? E('p', {}, [ _('The private key was stored as %s and the request as %s.').format(key, csr.path) ])
+				: E('p', {}, [ csr.path ]),
+			E('p', {}, [
+				_('Send this request to your certificate authority. When you receive the signed certificate, upload it on this page; it is matched with the private key automatically. Then select both files in the TLS settings.')
+			]),
+			E('textarea', {
+				'class': 'cbi-input-textarea',
+				'readonly': '',
+				'rows': 12,
+				'style': 'width:100%;font-family:monospace;font-size:85%',
+				'click': ev => ev.target.select()
+			}, [ pem ]),
+			E('div', { 'class': 'right' }, [
+				E('button', {
+					'class': 'cbi-button cbi-button-action',
+					'click': () => download(csr.name ?? 'request.csr', pem)
+				}, [ _('Download') ]),
+				' ',
+				E('button', { 'class': 'cbi-button', 'click': ui.hideModal }, [ _('Close') ])
+			])
+		]);
 	},
 
 	/* --- Delete -------------------------------------------------------- */
@@ -210,6 +418,57 @@ return common.RadsecView.extend({
 				E('th', { 'class': 'th' }, [ _('Contents') ]),
 				E('th', { 'class': 'th' }, [ _('Valid until') ]),
 				E('th', { 'class': 'th' }, [ _('Used by') ]),
+				E('th', { 'class': 'th' }, [ ' ' ])
+			]),
+			...rows
+		]);
+	},
+
+	/* CSRs created here, with their key and any signed certificate. */
+	renderCsrs(data) {
+		const csrs = data.csrs ?? [];
+
+		if (!csrs.length)
+			return E('p', {}, [ _('No request created yet.') ]);
+
+		const rows = csrs.map((c) => {
+			const keys = c.pubkey ? data.files.filter(f => f.managed && f.kind === 'key' && f.key?.pubkey === c.pubkey) : [];
+			const certs = c.pubkey ? data.files.filter(f => f.managed && f.kind === 'cert' && f.certs?.[0]?.pubkey === c.pubkey) : [];
+			const request = c.error
+				? [ _('Unreadable request') ]
+				: [
+					E('div', {}, [ c.subject ?? '' ]),
+					c.san ? note([ c.san ]) : E([]),
+					note([ csrKeyType(c) ])
+				];
+
+			return E('tr', { 'class': 'tr' }, [
+				E('td', { 'class': 'td left' }, [ E('div', {}, [ c.name ]), note([ c.path ]) ]),
+				E('td', { 'class': 'td left' }, request),
+				E('td', { 'class': 'td left' }, [ keys.length ? keys.map(k => k.name).join(', ') : _('No stored key matches') ]),
+				E('td', { 'class': 'td left' }, [ certs.length ? certs.map(k => k.name).join(', ') : _('Not stored yet') ]),
+				E('td', { 'class': 'td right' }, [
+					E('button', {
+						'class': 'cbi-button cbi-button-action',
+						'disabled': c.pem ? null : true,
+						'click': () => this.showCsr(c, null)
+					}, [ _('Show') ]),
+					' ',
+					E('button', {
+						'class': 'cbi-button cbi-button-remove',
+						'title': _('Deleting a request does not delete its private key.'),
+						'click': ui.createHandlerFn(this, 'handleRemove', c.path)
+					}, [ _('Delete') ])
+				])
+			]);
+		});
+
+		return E('table', { 'class': 'table' }, [
+			E('tr', { 'class': 'tr table-titles' }, [
+				E('th', { 'class': 'th' }, [ _('File') ]),
+				E('th', { 'class': 'th' }, [ _('Request') ]),
+				E('th', { 'class': 'th' }, [ _('Private key') ]),
+				E('th', { 'class': 'th' }, [ _('Signed certificate') ]),
 				E('th', { 'class': 'th' }, [ ' ' ])
 			]),
 			...rows
@@ -303,12 +562,24 @@ return common.RadsecView.extend({
 					E('button', {
 						'class': 'cbi-button cbi-button-add',
 						'click': ui.createHandlerFn(this, 'handleUpload')
-					}, [ _('Upload file…') ])
+					}, [ _('Upload file…') ]),
+					' ',
+					E('button', {
+						'class': 'cbi-button cbi-button-action',
+						'click': ui.createHandlerFn(this, 'handleCreateKey')
+					}, [ _('Create key and CSR…') ])
 				]),
 				E('div', { 'style': 'margin-top:1em' }, [ this.renderFiles(data) ]),
 				E('p', { 'style': 'font-size:90%;opacity:.8' }, [
 					_('A file used by a TLS block cannot be deleted. Certificates expiring within %d days are highlighted.').format(common.EXPIRY_WARN_DAYS)
 				])
+			]),
+			E('div', { 'class': 'cbi-section' }, [
+				E('h3', {}, [ _('Certificate signing requests') ]),
+				E('p', {}, [
+					_('Requests created on this device are stored in %s. Their private keys are listed above.').format(data.csr_dir)
+				]),
+				E('div', {}, [ this.renderCsrs(data) ])
 			]),
 			E('div', { 'class': 'cbi-section' }, [
 				E('h3', {}, [ _('TLS blocks') ]),
@@ -317,8 +588,16 @@ return common.RadsecView.extend({
 		];
 	},
 
-	render([ data ]) {
+	render([ data, , job ]) {
 		this.data = data;
+
+		/* A key job started earlier: show its result when it is ready. */
+		if (job?.state === 'running') {
+			window.setTimeout(() => this.showCreating(_('A key is being created. This page shows the request when it is ready.')), 0);
+			this.waitKeyJob().then(j => this.showJobResult(j)).then(() => this.refresh());
+		}
+		else if (job?.state === 'done' || job?.state === 'failed')
+			window.setTimeout(() => this.showJobResult(job), 0);
 
 		return E([], [
 			E('h2', {}, [ _('RadSec Proxy') ]),

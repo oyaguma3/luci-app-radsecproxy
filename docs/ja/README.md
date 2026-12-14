@@ -21,6 +21,7 @@ OpenWrt の [radsecproxy](https://github.com/radsecproxy/radsecproxy) を、LuCI
   - 有効期限、どの TLS ブロックが使っているか、秘密鍵が証明書に対応しているかを表示する
   - 使われていないファイルを削除できる
   - 秘密鍵の中身は表示しない
+  - 秘密鍵（EC P-256/P-384、RSA 2048/3072/4096）と証明書署名要求（CSR）を機器の上で作成できる。秘密鍵は機器の外に出さず、署名済みの証明書をアップロードすると鍵との対応を自動で確かめる
 - 既存の設定を壊さない
   - `Include` で読み込んでいる外部ファイルは、読み取り専用で表示するだけで、変更も変換もしない
   - この画面で扱わないオプションはそのまま残す
@@ -81,7 +82,8 @@ apk add --allow-untrusted ./luci-i18n-radsecproxy-ja-<バージョン>.apk
 |---|---|
 | `/etc/config/radsecproxy` | UCI 設定（所有者は `radsecproxy` パッケージ） |
 | `/etc/radsecproxy/certs/` | アップロードした証明書、CA 証明書、CRL |
-| `/etc/radsecproxy/private/` | アップロードした秘密鍵（root のみ） |
+| `/etc/radsecproxy/private/` | アップロードまたは作成した秘密鍵（root のみ） |
+| `/etc/radsecproxy/csr/` | 機器の上で作成した証明書署名要求（CSR） |
 | `/etc/radsecproxy/backup/` | 元の UCI 設定ファイルのバックアップ |
 
 `/etc/radsecproxy/` は sysupgrade の後も残ります。パッケージを削除しても消えません。
