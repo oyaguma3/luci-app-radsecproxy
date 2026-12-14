@@ -39,13 +39,114 @@ const HINTS = [
 		text: () => _('radsecproxy does not know an option. If it is in an external file, edit that file; otherwise check the option spelling.')
 	},
 	{
+		re: /shared secret should be at least/,
+		text: () => _('A shared secret of a UDP or TCP block is shorter than radsecproxy recommends. It works, but use a longer secret on both ends.')
+	},
+	{
 		re: /[Ss]yntax error/,
 		text: () => _('The generated file has a syntax error. A value may contain characters that cannot be quoted.')
 	}
 ];
 
+/* Number of log lines shown on the page. */
+const LOG_LINES = 100;
+
+/* A system log line: time, process id and message. */
+const LOG_LINE = /^(\w{3} \w{3} +\d+ [\d:]+ \d{4}) \S+ radsecproxy\[(\d+)\]: (.*)$/;
+
+/*
+ * Log messages that change the connection state of a server. The first
+ * match wins, so "up" comes before the generic failure patterns.
+ */
+const LOG_EVENTS = [
+	{ re: /^(?:tls|dtls)connect: (?:TLS|DTLS) connection to (.+?) \(.* up$/, state: 'up' },
+	{ re: /^tcpconnect: TCP connection to server (.+?) \(.* up$/, state: 'up' },
+	{ re: /^replyh: got status server response from (.+)$/, state: 'up' },
+	{ re: /^\w+: trying to open (?:TLS|DTLS|TCP) connection to server (.+?) \(/, state: 'connecting' },
+	{ re: /^\w+: (?:TLS|DTLS) connection to (.+?) \(.*\) failed/, state: 'failed' },
+	{ re: /^tcpconnect: TCP connection to server (.+) failed$/, state: 'failed' },
+	{ re: /^\w+: SSL connect to (.+?)(?: \(.*\))? failed/, state: 'failed' },
+	{ re: /certificate verification failed for (.+?) \(/, state: 'failed' },
+	{ re: /^(.+): connect failed, giving up/, state: 'failed' },
+	{ re: /^closeh: connection to server (.+) lost$/, state: 'lost' },
+	{ re: /^clientwr: no (?:status )?server response, (.+) dead\?$/, state: 'noresponse' },
+	{ re: /^timeouth: server (.+) did not respond to status server/, state: 'noresponse' },
+	{ re: /^timeouth: idle timeout for server (.+?) \(/, state: 'idle' }
+];
+
+const CONNECTION_STATES = {
+	up: { label: () => _('Connected', 'connection state'), color: '#2e7d32' },
+	connecting: { label: () => _('Connecting', 'connection state'), color: null },
+	failed: { label: () => _('Connection failed', 'connection state'), color: '#c62828' },
+	lost: { label: () => _('Connection lost', 'connection state'), color: '#c86400' },
+	noresponse: { label: () => _('No response', 'connection state'), color: '#c86400' },
+	idle: { label: () => _('Closed after idle time', 'connection state'), color: null },
+	none: { label: () => _('Not connected yet', 'connection state'), color: null },
+	udp: { label: () => _('No connection (UDP)', 'connection state'), color: null }
+};
+
+/*
+ * The connection state of each server, from the log messages of the
+ * running process (pid). Returns a Map from server name to its last event.
+ */
+function connectionEvents(lines, pid) {
+	const events = new Map();
+
+	for (const line of lines ?? []) {
+		const m = LOG_LINE.exec(line);
+
+		if (!m || +m[2] !== pid)
+			continue;
+
+		for (const ev of LOG_EVENTS) {
+			const e = ev.re.exec(m[3]);
+
+			if (e) {
+				events.set(e[1], { state: ev.state, time: m[1], message: m[3] });
+				break;
+			}
+		}
+	}
+
+	return events;
+}
+
 function formatTime(epoch) {
 	return epoch ? new Date(epoch * 1000).toLocaleString() : '-';
+}
+
+/*
+ * Hide the values of shared secrets and key passphrases in configuration
+ * text. Quotes around the value are kept.
+ */
+const SECRET_LINE = /^([ \t]*(?:secret|certificatekeypassword)\b[ \t]*=?[ \t]*)(['"]?).*$/gim;
+
+function maskSecrets(text) {
+	return text.replace(SECRET_LINE, (m, head, quote) => head + quote + '********' + quote);
+}
+
+/*
+ * Configuration text with secrets hidden. When there is something to hide,
+ * a checkbox shows the real values for this block only.
+ */
+function renderConf(content, truncated) {
+	const text = String(content ?? '') + (truncated ? '\n…' : '');
+	const masked = maskSecrets(text);
+	const pre = E('pre', { 'class': 'command-output' }, [ masked ]);
+
+	if (masked === text)
+		return [ pre ];
+
+	return [
+		E('label', { 'style': 'display:inline-block;margin:.5em 0' }, [
+			E('input', {
+				'type': 'checkbox',
+				'change': (ev) => { pre.textContent = ev.target.checked ? text : masked; }
+			}),
+			' ', _('Show secrets')
+		]),
+		pre
+	];
 }
 
 /* Classify the service state into one of four states. */
@@ -71,7 +172,8 @@ return common.RadsecView.extend({
 			common.callGetIncludes(),
 			common.callGetGenerated(),
 			uci.load('radsecproxy').then(() => uci.changes()),
-			L.resolveDefault(common.callGetCertificates(), { files: [] })
+			L.resolveDefault(common.callGetCertificates(), { files: [] }),
+			L.resolveDefault(common.callGetLog(LOG_LINES), { lines: [] })
 		]);
 	},
 
@@ -86,7 +188,7 @@ return common.RadsecView.extend({
 		return common.callSetService(action).then((res) => {
 			if (res?.error || res?.result === false)
 				ui.addNotification(null, E('p', _('The action "%s" failed: %s').format(action, res?.error ?? _('exit code %d').format(res?.code))), 'error');
-		}).then(() => this.refreshStatus(true));
+		}).then(() => this.refreshStatus(true)).then(() => this.refreshConnections());
 	},
 
 	/*
@@ -97,12 +199,49 @@ return common.RadsecView.extend({
 		return common.callGetStatus().then((status) => {
 			const key = JSON.stringify([ status.enabled, status.instance, status.generated?.mtime ]);
 
+			this.pid = status.instance?.running ? status.instance.pid : null;
+
 			if (!force && key === this.statusKey)
 				return;
 
 			this.statusKey = key;
 			dom.content(document.getElementById('radsecproxy-status'), this.renderStatus(status));
+
+			if (status.generated?.mtime !== this.generatedMtime)
+				return this.refreshGenerated();
 		});
+	},
+
+	/* --- Generated configuration --------------------------------------- */
+
+	/* Reload the generated file after the service regenerated it. */
+	refreshGenerated() {
+		return Promise.all([ common.callGetGenerated(), uci.changes() ]).then(([ generated, changes ]) => {
+			const target = document.getElementById('radsecproxy-generated');
+			const open = target.querySelector('details')?.open ?? false;
+
+			this.generatedMtime = generated?.generated?.mtime;
+			dom.content(target, this.renderGenerated(generated, changes, open));
+		});
+	},
+
+	renderGenerated(generated, changes, open) {
+		if (!generated?.generated?.exists)
+			return E([]);
+
+		const nodes = [
+			E('summary', {}, [ _('Show the generated configuration') ]),
+			E('p', {}, [ _('The service generates this file from the settings each time radsecproxy starts, and radsecproxy reads it.') ])
+		];
+
+		if ((generated.uci?.mtime > generated.generated.mtime) || (changes?.radsecproxy?.length > 0))
+			nodes.push(E('div', { 'class': 'alert-message notice' }, [
+				_('The settings have changed since this file was generated. The changes are included after they are applied and radsecproxy starts again.')
+			]));
+
+		nodes.push(...renderConf(generated.content, generated.truncated));
+
+		return E('details', open ? { 'open': '' } : {}, nodes);
 	},
 
 	renderStatus(status) {
@@ -152,6 +291,80 @@ return common.RadsecView.extend({
 		return nodes;
 	},
 
+	/* --- Connections and log ------------------------------------------- */
+
+	/* Re-render when the log has new radsecproxy lines or the process changed. */
+	refreshConnections() {
+		return L.resolveDefault(common.callGetLog(LOG_LINES), { lines: [] }).then((log) => {
+			const lines = log?.lines ?? [];
+			const key = JSON.stringify([ this.pid, log?.total, lines[lines.length - 1] ]);
+
+			if (key === this.connectionsKey)
+				return;
+
+			const target = document.getElementById('radsecproxy-connections');
+			const open = target.querySelector('details')?.open ?? false;
+
+			this.connectionsKey = key;
+			dom.content(target, this.renderConnections(log, open));
+		});
+	},
+
+	renderConnections(log, open) {
+		const lines = log?.lines ?? [];
+		const servers = uci.sections('radsecproxy', 'server').filter(s => s.name);
+		const nodes = [];
+
+		if (this.pid == null) {
+			nodes.push(E('p', {}, [ _('radsecproxy is not running.') ]));
+		}
+		else if (!servers.length) {
+			nodes.push(E('p', {}, [ _('No server is configured.') ]));
+		}
+		else {
+			const events = connectionEvents(lines, this.pid);
+
+			const rows = servers.map((s) => {
+				const type = String(s.type ?? '').toLowerCase();
+				const ev = (type === 'udp') ? null : events.get(s.name);
+				const state = CONNECTION_STATES[(type === 'udp') ? 'udp' : (ev?.state ?? 'none')];
+
+				return E('tr', { 'class': 'tr' }, [
+					E('td', { 'class': 'td left' }, [ s.name ]),
+					E('td', { 'class': 'td left' }, [ type.toUpperCase() || '-' ]),
+					E('td', { 'class': 'td left' }, [
+						E('strong', state.color ? { 'style': `color:${state.color}` } : {}, [ state.label() ])
+					]),
+					E('td', { 'class': 'td left' }, [ ev ? '%s: %s'.format(ev.time, ev.message) : '-' ])
+				]);
+			});
+
+			nodes.push(
+				E('table', { 'class': 'table' }, [
+					E('tr', { 'class': 'tr table-titles' }, [
+						E('th', { 'class': 'th' }, [ _('Server') ]),
+						E('th', { 'class': 'th' }, [ _('Transport') ]),
+						E('th', { 'class': 'th' }, [ _('Connection') ]),
+						E('th', { 'class': 'th' }, [ _('Last event') ])
+					]),
+					...rows
+				]),
+				E('p', { 'class': 'cbi-value-description' }, [
+					_('Based on the system log since radsecproxy last started. Without Status-Server, radsecproxy connects to a server when the first request for it arrives. Old messages may have been dropped from the log buffer.')
+				])
+			);
+		}
+
+		const logAttrs = open ? { 'open': '' } : {};
+
+		nodes.push(E('details', logAttrs, [
+			E('summary', {}, [ _('Show the log (last %d lines)').format(LOG_LINES) ]),
+			E('pre', { 'class': 'command-output' }, [ lines.length ? lines.join('\n') : _('(no output)') ])
+		]));
+
+		return nodes;
+	},
+
 	/* --- Configuration check ------------------------------------------- */
 
 	handleValidate(ev) {
@@ -174,19 +387,25 @@ return common.RadsecView.extend({
 			return E('div', { 'class': 'alert-message error' }, [ res.error ]);
 
 		const ok = (res.code === 0);
+		const warnings = (res.output ?? '').split('\n').filter(l => /warning/i.test(l));
 		const nodes = [
 			E('p', {}, [
 				_('Checked %s, generated at %s. Settings applied while the service was stopped are not included until it starts again.')
 					.format(res.generated.path, formatTime(res.generated.mtime))
 			]),
-			E('div', { 'class': ok ? 'alert-message success' : 'alert-message error' }, [
-				ok ? _('No errors were found.') : _('radsecproxy reported an error (exit code %d).').format(res.code)
-			])
+			!ok
+				? E('div', { 'class': 'alert-message error' }, [ _('radsecproxy reported an error (exit code %d).').format(res.code) ])
+				: warnings.length
+					? E('div', { 'class': 'alert-message warning' }, [
+						E('p', {}, [ _('No errors were found, but radsecproxy printed warnings:') ]),
+						E('ul', {}, warnings.map(w => E('li', {}, [ w ])))
+					])
+					: E('div', { 'class': 'alert-message success' }, [ _('No errors were found.') ])
 		];
 
 		const hints = HINTS.filter(h => h.re.test(res.output ?? '')).map(h => E('li', {}, [ h.text() ]));
 
-		if (!ok && hints.length)
+		if ((!ok || warnings.length) && hints.length)
 			nodes.push(E('ul', {}, hints));
 
 		nodes.push(E('pre', { 'class': 'command-output' }, [ res.output || _('(no output)') ]));
@@ -194,7 +413,7 @@ return common.RadsecView.extend({
 		if (res.conf != null)
 			nodes.push(E('details', {}, [
 				E('summary', {}, [ _('Show the generated configuration') ]),
-				E('pre', { 'class': 'command-output' }, [ res.conf + (res.conf_truncated ? '\n…' : '') ])
+				...renderConf(res.conf, res.conf_truncated)
 			]));
 
 		return nodes;
@@ -274,7 +493,7 @@ return common.RadsecView.extend({
 
 				box.push(E('details', {}, [
 					E('summary', {}, [ _('%s (%d bytes)').format(f.path, f.size) ]),
-					E('pre', { 'class': 'command-output' }, [ f.content + (f.truncated ? '\n…' : '') ])
+					...renderConf(f.content, f.truncated)
 				]));
 			}
 
@@ -391,9 +610,11 @@ return common.RadsecView.extend({
 		return nodes;
 	},
 
-	render([ status, includes, generated, changes, certs ]) {
+	render([ status, includes, generated, changes, certs, log ]) {
 		if (!status?.installed)
 			return E('div', { 'class': 'alert-message error' }, [ _('radsecproxy is not installed.') ]);
+
+		this.pid = status.instance?.running ? status.instance.pid : null;
 
 		const view = E([], [
 			E('h2', {}, [ _('RadSec Proxy') ]),
@@ -404,7 +625,13 @@ return common.RadsecView.extend({
 			E('div', { 'class': 'cbi-section' }, [
 				E('h3', {}, [ _('Service') ]),
 				E('div', { 'id': 'radsecproxy-status' }, this.renderStatus(status)),
+				E('div', { 'id': 'radsecproxy-generated' }, [ this.renderGenerated(generated, changes, false) ]),
 				this.renderCertWarnings(certs)
+			]),
+
+			E('div', { 'class': 'cbi-section' }, [
+				E('h3', {}, [ _('Connections and log') ]),
+				E('div', { 'id': 'radsecproxy-connections' }, this.renderConnections(log, false))
 			]),
 
 			E('div', { 'class': 'cbi-section' }, [
@@ -429,7 +656,9 @@ return common.RadsecView.extend({
 		]);
 
 		this.statusKey = JSON.stringify([ status.enabled, status.instance, status.generated?.mtime ]);
-		poll.add(() => this.refreshStatus(false), 10);
+		this.generatedMtime = generated?.generated?.mtime;
+		this.connectionsKey = JSON.stringify([ this.pid, log?.total, log?.lines?.[log.lines.length - 1] ]);
+		poll.add(() => this.refreshStatus(false).then(() => this.refreshConnections()), 10);
 
 		return view;
 	},

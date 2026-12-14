@@ -94,6 +94,12 @@ const callGetGenerated = rpc.declare({
 	method: 'getGenerated'
 });
 
+const callGetLog = rpc.declare({
+	object: 'luci.radsecproxy',
+	method: 'getLog',
+	params: [ 'lines' ]
+});
+
 const callGetCertificates = rpc.declare({
 	object: 'luci.radsecproxy',
 	method: 'getCertificates'
@@ -487,6 +493,7 @@ return baseclass.extend({
 	callValidate,
 	callGetIncludes,
 	callGetGenerated,
+	callGetLog,
 	callGetCertificates,
 	callImportFile,
 	callDiscardUpload,

@@ -133,6 +133,10 @@ msgid ""
 "server settings."
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:43
+msgid "A shared secret of a UDP or TCP block is shorter than radsecproxy recommends. It works, but use a longer secret on both ends."
+msgstr ""
+
 #: htdocs/luci-static/resources/view/radsecproxy/options.js:46
 msgid ""
 "A syslog URL such as <code>x-syslog:///LOG_LOCAL0</code> or a file URL such "
@@ -209,6 +213,10 @@ msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:129
 msgid "Autostart"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:353
+msgid "Based on the system log since radsecproxy last started. Without Status-Server, radsecproxy connects to a server when the first request for it arrives. Old messages may have been dropped from the log buffer."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:246
@@ -313,8 +321,41 @@ msgstr ""
 msgid "Clients"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:83
+msgctxt "connection state"
+msgid "Closed after idle time"
+msgstr ""
+
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:411
 msgid "Configuration check"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:78
+msgctxt "connection state"
+msgid "Connected"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:79
+msgctxt "connection state"
+msgid "Connecting"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:347
+msgid "Connection"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:80
+msgctxt "connection state"
+msgid "Connection failed"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:81
+msgctxt "connection state"
+msgid "Connection lost"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:633
+msgid "Connections and log"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:210
@@ -595,6 +636,10 @@ msgstr ""
 msgid "Key for the HMAC used by VendorKeyHashed and FullyKeyHashed."
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:348
+msgid "Last event"
+msgstr ""
+
 #: htdocs/luci-static/resources/view/radsecproxy/options.js:53
 msgid "Listen (%s)"
 msgstr ""
@@ -672,6 +717,15 @@ msgid ""
 "No client is configured. radsecproxy needs at least one client and one realm."
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:85
+msgctxt "connection state"
+msgid "No connection (UDP)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:400
+msgid "No errors were found, but radsecproxy printed warnings:"
+msgstr ""
+
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:183
 msgid "No errors were found."
 msgstr ""
@@ -682,6 +736,15 @@ msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:173
 msgid "No files stored yet."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:82
+msgctxt "connection state"
+msgid "No response"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:322
+msgid "No server is configured."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:86
@@ -703,6 +766,11 @@ msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:240
 msgid "Not checked: the setting is not applied yet."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:84
+msgctxt "connection state"
+msgid "Not connected yet"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:132
@@ -1015,8 +1083,16 @@ msgstr ""
 msgid "Shared secret"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:79
+msgid "Show secrets"
+msgstr ""
+
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:196
 msgid "Show the generated configuration"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:361
+msgid "Show the log (last %d lines)"
 msgstr ""
 
 #: htdocs/luci-static/resources/radsecproxy/common.js:240
@@ -1161,6 +1237,14 @@ msgstr ""
 msgid "The private key was stored as %s."
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:164
+msgid "The service generates this file from the settings each time radsecproxy starts, and radsecproxy reads it."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:169
+msgid "The settings have changed since this file was generated. The changes are included after they are applied and radsecproxy starts again."
+msgstr ""
+
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:376
 msgid ""
 "There are %d settings that this interface does not support. They are kept as "
@@ -1294,6 +1378,10 @@ msgstr ""
 msgid "radsecproxy is not installed."
 msgstr ""
 
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:319
+msgid "radsecproxy is not running."
+msgstr ""
+
 #: htdocs/luci-static/resources/view/radsecproxy/overview.js:147
 msgid ""
 "radsecproxy is not running. Applying configuration changes does not start it "
@@ -1308,4 +1396,8 @@ msgstr ""
 msgid ""
 "radsecproxy stopped because of an error. Its configuration errors are not "
 "written to the system log; use \"Check configuration\" below to see them."
+msgstr ""
+
+#: htdocs/luci-static/resources/radsecproxy/peer.js:62
+msgid "radsecproxy warns about secrets of %d characters or fewer. It accepts this one, but use a longer secret on both ends."
 msgstr ""

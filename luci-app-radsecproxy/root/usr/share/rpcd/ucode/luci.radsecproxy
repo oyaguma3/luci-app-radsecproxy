@@ -38,6 +38,11 @@ const INCLUDE_MAX_FILES = 16;
 const INCLUDE_MAX_BYTES = 65536;
 const VALIDATE_MAX_BYTES = 65536;
 
+const LOGREAD = '/sbin/logread';
+const LOG_DEFAULT_LINES = 100;
+const LOG_MAX_LINES = 500;
+const LOG_LINE_RE = / radsecproxy\[[0-9]+\]: /;
+
 function fileInfo(path) {
 	const st = stat(path);
 
@@ -330,6 +335,31 @@ const methods = {
 			const data = readLimited(GENERATED_CONF, VALIDATE_MAX_BYTES);
 
 			return { generated, uci, content: data.content, truncated: data.truncated };
+		}
+	},
+
+	// The latest radsecproxy messages in the system log, oldest first.
+	// total is the number of radsecproxy messages still in the log buffer.
+	getLog: {
+		args: { lines: 0 },
+		call: function(req) {
+			let n = int(req.args?.lines ?? 0);
+
+			if (n < 1 || n > LOG_MAX_LINES)
+				n = LOG_DEFAULT_LINES;
+
+			const p = popen(`${LOGREAD} -e 'radsecproxy\\['`, 'r');
+
+			if (!p)
+				return { lines: [], total: 0, error: 'Unable to run logread' };
+
+			const out = p.read('all') ?? '';
+			p.close();
+
+			const lines = filter(split(out, '\n'), l => match(l, LOG_LINE_RE) != null);
+			const total = length(lines);
+
+			return { lines: slice(lines, (total > n) ? total - n : 0), total };
 		}
 	},
 

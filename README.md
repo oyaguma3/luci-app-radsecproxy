@@ -11,9 +11,12 @@ on OpenWrt.
 
 - Pages for global options, TLS, rewrites, clients, servers and realms
   (realms can be reordered by dragging).
-- Overview page: service state, start/stop/restart and autostart, and a check
-  of the applied configuration with `radsecproxy -p`, with hints for common
-  errors.
+- Overview page: service state, start/stop/restart and autostart, the
+  configuration file generated at the last start (shared secrets and key
+  passphrases hidden until you choose to show them), the connection state of
+  each server and the latest radsecproxy messages from the system log, and a
+  check of the applied configuration with `radsecproxy -p`, with hints for
+  common errors and warnings.
 - Certificates page: upload PEM certificates, CRLs and private keys (stored in
   `/etc/radsecproxy/certs` and the root-only `/etc/radsecproxy/private`), see
   expiry dates and which TLS block uses each file, check that keys match
@@ -93,6 +96,11 @@ deliberately relies on:
   **Check configuration** instead.
 - While radsecproxy is stopped, applying changes neither starts it nor
   regenerates its configuration file.
+
+List fields (hosts, listen addresses, rewrite attributes and so on) use LuCI's
+standard dynamic list. An entry cannot be edited in place once added: remove it
+with **×** (or Backspace/Delete) and add the corrected value. Entries can be
+reordered by dragging.
 
 ## Files
 

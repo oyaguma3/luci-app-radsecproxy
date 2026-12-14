@@ -3,7 +3,7 @@
 		"description": "Grant access to radsecproxy configuration",
 		"read": {
 			"ubus": {
-				"luci.radsecproxy": [ "getStatus", "validate", "getIncludes", "getGenerated", "getCertificates" ]
+				"luci.radsecproxy": [ "getStatus", "validate", "getIncludes", "getGenerated", "getLog", "getCertificates" ]
 			},
 			"uci": [ "radsecproxy" ]
 		},
