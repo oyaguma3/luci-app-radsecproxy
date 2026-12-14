@@ -29,7 +29,7 @@ All notable changes to luci-app-radsecproxy are listed here.
 - The rpcd plugin rejects values containing control characters before
   checking them against patterns.
 - New rpcd methods: `getLog` (read), `createKey` and `getKeyJob` (write).
-  Log in to LuCI again after upgrading to use them.
+  Existing LuCI sessions can use them after the upgrade; reload open pages.
 
 ### Documentation
 

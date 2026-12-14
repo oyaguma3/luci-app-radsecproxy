@@ -72,9 +72,9 @@ The interface is under **Services → RadSec Proxy**.
 
 To upgrade, install the new packages in the same way, both in one `apk add`
 if the translation is installed. The configuration and the files in
-`/etc/radsecproxy/` are kept. Log out of LuCI and log in again afterwards, so
-that your session is allowed to use functions added in the new version.
-Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+`/etc/radsecproxy/` are kept, and radsecproxy keeps running. Reload the LuCI
+pages that are open in the browser afterwards; logging in again is not
+needed. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Getting started
 
