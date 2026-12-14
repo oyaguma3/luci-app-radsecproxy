@@ -7,6 +7,15 @@ on OpenWrt.
 
 > **Status: early development.** Test it before using it on production devices.
 
+**Documentation**
+
+- [Quick Setup guide](docs/en/quick-setup-guide.md): for readers new to
+  RADIUS. How to connect access points to upstream RadSec servers with Quick
+  Setup.
+- [Configuration reference](docs/en/configuration-reference.md): for readers
+  who know radsecproxy. How the fields map to radsecproxy.conf, and how the
+  conversion works and where it stops.
+
 ## Features
 
 - Quick setup for a common layout: access points send RADIUS over UDP to this
@@ -53,6 +62,41 @@ on OpenWrt.
   supported.
 - `radsecproxy` and `openssl-util` from the official package feeds (installed
   automatically as dependencies).
+
+### Storage and memory (approximate)
+
+Rough figures to judge whether a small router can run this. They were
+measured with OpenWrt 25.12.6 on a Raspberry Pi 4 and taken from the official
+package index for `mipsel_24kc` (typical MT7621 routers); other targets differ
+somewhat.
+
+**Storage.** LuCI itself is assumed to be installed already (release images
+include it).
+
+| Packages | Download | Installed |
+|---|---|---|
+| `luci-app-radsecproxy` (+ `luci-i18n-radsecproxy-ja`) | 33 KiB (+ 12 KiB) | 106 KiB (+ 32 KiB) |
+| Dependencies: `radsecproxy`, `libopenssl3`, `libopenssl-conf`, `openssl-util`, `libnettle8` | about 2.4 MiB | about 5.9 MiB |
+
+`libopenssl3` accounts for most of it; default images do not include it.
+Depending on how well the overlay file system compresses, plan for about
+3–6 MiB of free space, and keep some margin for package updates and logs.
+Devices with 16 MiB of flash are usually too tight once LuCI is installed;
+32 MiB or more is comfortable. Certificates, keys and requests in
+`/etc/radsecproxy/` take only a few KiB.
+
+**Memory.**
+
+- radsecproxy with two upstream TLS connections uses about 7 MiB of resident
+  memory, of which about 1.5 MiB is its own; the rest are shared library
+  pages (OpenSSL). Each further connection and client adds little.
+- The interface runs `openssl` briefly when certificate pages load and when a
+  key is created (about 6 MiB each, mostly the same shared library).
+- Creating an RSA 4096 key took a few seconds on the Raspberry Pi 4 and can
+  take minutes on slow MIPS routers; EC P-256 is fast everywhere.
+
+A router with 128 MiB of RAM has ample room. OpenWrt's own guidance already
+discourages devices with only 64 MiB of RAM for current releases.
 
 ## Installation
 

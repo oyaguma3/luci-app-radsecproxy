@@ -6,6 +6,11 @@ OpenWrt の [radsecproxy](https://github.com/radsecproxy/radsecproxy) を、LuCI
 
 > **状態: 開発の初期段階です。** 本番の機器で使う前に、検証環境で試してください。
 
+**ドキュメント**
+
+- [クイック設定ガイド](quick-setup-guide.md): RADIUS に詳しくない方向け。アクセスポイントを上流の RadSec サーバーにつなぐ構成を、クイック設定で作る手順
+- [設定リファレンス](configuration-reference.md): radsecproxy を使ったことがある方向け。画面の各項目と radsecproxy.conf の対応、変換の仕組みと制約
+
 ## できること
 
 - よくある構成のクイック設定: アクセスポイントから UDP で RADIUS を受け取り、上流の RadSec（TLS）サーバー1〜2台へ転送する構成を、1画面で作成できる
@@ -42,6 +47,30 @@ OpenWrt の [radsecproxy](https://github.com/radsecproxy/radsecproxy) を、LuCI
 
 - OpenWrt 25.12（25.12.6 で確認）。24.10 以前には対応していません。
 - 公式フィードの `radsecproxy` と `openssl-util`（依存関係として自動でインストールされます）
+
+### 必要なストレージとメモリ（目安）
+
+性能の低いルーターで使えるかを判断するための、おおよその値です。OpenWrt 25.12.6 を入れた Raspberry Pi 4 での測定値と、公式のパッケージ索引（`mipsel_24kc`。MT7621 系の一般的なルーター）の値をもとにしています。ほかのアーキテクチャでは多少変わります。
+
+**ストレージ**（LuCI 自体はインストール済みとします。リリース版のイメージには含まれています）
+
+| パッケージ | ダウンロード | インストール後 |
+|---|---|---|
+| `luci-app-radsecproxy`（+ `luci-i18n-radsecproxy-ja`） | 33 KiB（+ 12 KiB） | 106 KiB（+ 32 KiB） |
+| 依存パッケージ: `radsecproxy`、`libopenssl3`、`libopenssl-conf`、`openssl-util`、`libnettle8` | 約 2.4 MiB | 約 5.9 MiB |
+
+- 大半を占めるのは `libopenssl3` で、標準のイメージには含まれていません。
+- オーバーレイのファイルシステムがどれだけ圧縮するかによって、空き容量は 3〜6 MiB ほど必要です。パッケージの更新やログの分も含め、余裕を持たせてください。
+- フラッシュが 16 MiB の機器は、LuCI を入れた状態だと多くの場合で足りません。32 MiB 以上あれば余裕があります。
+- `/etc/radsecproxy/` に置く証明書、鍵、CSR は、数 KiB しか使いません。
+
+**メモリ**
+
+- 上流へ2本の TLS 接続を張った radsecproxy の常駐メモリは、約 7 MiB です。そのうち radsecproxy 自身の分は約 1.5 MiB で、残りは共有ライブラリ（OpenSSL）のページです。接続やクライアントが増えても、増える量はわずかです。
+- この画面は、証明書のページを開くときや鍵を作るときに、`openssl` を短時間だけ実行します（1回あたり約 6 MiB。大半は同じ共有ライブラリです）。
+- RSA 4096 の鍵の作成は、Raspberry Pi 4 では数秒でしたが、性能の低い MIPS のルーターでは数分かかることがあります。EC P-256 は、どの機器でも短時間で終わります。
+
+RAM が 128 MiB あれば十分な余裕があります。RAM が 64 MiB しかない機器は、OpenWrt 自身が現行の版での利用を勧めていません。
 
 ## インストール
 
