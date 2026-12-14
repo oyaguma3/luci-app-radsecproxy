@@ -62,6 +62,20 @@ jobs:
           path: dist/
           if-no-files-found: error
 
+      - name: Write the release notes
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # The section of CHANGELOG.md for this version, then the install note.
+          awk -v v="$VERSION" '
+            index($0, "## [" v "]") == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          printf '\n---\n\nBuilt with the OpenWrt %s SDK. The packages are architecture independent and unsigned; install them with `apk add --allow-untrusted`. See the README for details.\n' \
+            "${SDK_ARCH#x86_64-}" >> notes.md
+          cat notes.md
+
       - name: Publish the release
         if: github.ref_type == 'tag'
         env:
@@ -71,5 +85,5 @@ jobs:
           case "$GITHUB_REF_NAME" in v0.*) prerelease=--prerelease ;; esac
           gh release create "$GITHUB_REF_NAME" dist/* \
             --title "$GITHUB_REF_NAME" \
-            --notes "Built with the OpenWrt ${SDK_ARCH#x86_64-} SDK. The packages are architecture independent and unsigned; install them with \`apk add --allow-untrusted\`. See the README for details." \
+            --notes-file notes.md \
             $prerelease

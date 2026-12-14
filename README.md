@@ -70,6 +70,12 @@ apk add --allow-untrusted ./luci-i18n-radsecproxy-ja-<version>.apk
 
 The interface is under **Services → RadSec Proxy**.
 
+To upgrade, install the new packages in the same way, both in one `apk add`
+if the translation is installed. The configuration and the files in
+`/etc/radsecproxy/` are kept. Log out of LuCI and log in again afterwards, so
+that your session is allowed to use functions added in the new version.
+Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
 ## Getting started
 
 A fresh installation of `radsecproxy` reads an external file,
