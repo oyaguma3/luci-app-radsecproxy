@@ -21,37 +21,41 @@ msgstr "CRL %d 件"
 msgid "%d rules"
 msgstr "%d 件のルール"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:495
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:598
 msgid "%s (%d bytes)"
 msgstr "%s（%d バイト）"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:270
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:326
 msgid "%s (generated at %s)"
 msgstr "%s（生成日時: %s）"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:490
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:593
 msgid "%s (not shown)"
 msgstr "%s（表示しません）"
 
 #: htdocs/luci-static/resources/radsecproxy/common.js:218
-#: htdocs/luci-static/resources/radsecproxy/common.js:659
+#: htdocs/luci-static/resources/radsecproxy/common.js:705
 msgid "%s (unrecognised value)"
 msgstr "%s（認識できない値）"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:597
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:714
 msgid "%s section"
 msgstr "%s セクション"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:589
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:706
 msgid "%s: \"%s\" (expected \"%s\" or \"%s\")"
 msgstr "%s: 「%s」（正しくは「%s」または「%s」）"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:588
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:705
 msgid "%s: \"%s\" (expected \"%s\")"
 msgstr "%s: 「%s」（正しくは「%s」）"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:362
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:411
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:375
+msgid "%s: %d ignored, last at %s"
+msgstr "%s: %d 件、最後は %s"
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:460
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:514
 msgid "(no output)"
 msgstr "（出力なし）"
 
@@ -139,6 +143,14 @@ msgstr ""
 "証明書または CA ファイルを読み込めませんでした。TLS 設定のファイルパスを確認"
 "してください。"
 
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:693
+msgid ""
+"A crafted packet can stop radsecproxy %s while these rewrite blocks that "
+"modify attributes are in use: %s"
+msgstr ""
+"属性を変更する次の書き換えブロックを使っている間は、細工されたパケットで "
+"radsecproxy %s が停止することがあります: %s"
+
 #: htdocs/luci-static/resources/view/radsecproxy/clients.js:22
 msgid ""
 "A descriptive name, or the client address, prefix or host name when no host "
@@ -182,7 +194,7 @@ msgstr "鍵を作成中です。できあがると、この画面に CSR を表�
 msgid "A key or request with this name already exists."
 msgstr "この名前の鍵か CSR がすでにあります。"
 
-#: htdocs/luci-static/resources/radsecproxy/common.js:546
+#: htdocs/luci-static/resources/radsecproxy/common.js:592
 msgid "A name is required."
 msgstr "名前は必須です。"
 
@@ -213,16 +225,14 @@ msgstr ""
 #: htdocs/luci-static/resources/view/radsecproxy/options.js:46
 msgid ""
 "A syslog URL such as <code>x-syslog:///LOG_LOCAL0</code> or a file URL such "
-"as <code>file:///tmp/radsecproxy.log</code>. Note that the OpenWrt service "
-"runs radsecproxy in the foreground (<code>-f</code>), and the radsecproxy "
-"documentation states that this option is ignored in that case. By default, "
-"messages go to syslog with the daemon facility."
+"as <code>file:///tmp/radsecproxy.log</code>. By default, messages go to "
+"syslog with the daemon facility. With another destination than syslog, the "
+"overview page cannot show the log and the connection states."
 msgstr ""
-"<code>x-syslog:///LOG_LOCAL0</code> のような syslog の URL、または "
-"<code>file:///tmp/radsecproxy.log</code> のようなファイルの URL。なお、"
-"OpenWrt のサービスは radsecproxy をフォアグラウンド（<code>-f</code>）で起動"
-"します。radsecproxy の文書によれば、その場合この設定は無視されます。既定で"
-"は、daemon ファシリティで syslog に出力されます。"
+"<code>x-syslog:///LOG_LOCAL0</code> のような syslog の URL か、<code>file:///"
+"tmp/radsecproxy.log</code> のようなファイルの URL です。既定では、syslog の "
+"daemon ファシリティに出力します。syslog 以外を指定すると、概要ページでログと"
+"接続状態を表示できません。"
 
 #: htdocs/luci-static/resources/view/radsecproxy/realms.js:37
 msgid "Accounting response"
@@ -299,11 +309,11 @@ msgstr "詳細設定"
 msgid "After applying, radsecproxy is started and autostart is enabled."
 msgstr "適用した後、radsecproxy を開始し、自動起動を有効にします。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:602
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:719
 msgid "All settings can be edited in this interface."
 msgstr "すべての設定をこの画面で編集できます。"
 
-#: htdocs/luci-static/resources/radsecproxy/common.js:555
+#: htdocs/luci-static/resources/radsecproxy/common.js:601
 msgid "Another %s block already uses this name."
 msgstr "同じ名前の %s ブロックがすでにあります。"
 
@@ -311,7 +321,7 @@ msgstr "同じ名前の %s ブロックがすでにあります。"
 msgid "Attribute number, e.g. <code>25</code>."
 msgstr "属性番号。例: <code>25</code>"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:268
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:324
 msgid "Autostart"
 msgstr "自動起動"
 
@@ -319,7 +329,7 @@ msgstr "自動起動"
 msgid "Back"
 msgstr "戻る"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:353
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:451
 msgid ""
 "Based on the system log since radsecproxy last started. Without Status-"
 "Server, radsecproxy connects to a server when the first request for it "
@@ -330,7 +340,7 @@ msgstr ""
 "たときに接続します。古いメッセージは、ログのバッファーから消えている場合があ"
 "ります。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:465
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:568
 msgid ""
 "Blocks in the external files are read before the blocks defined here. Realms "
 "are matched in order, so a realm in an external file (for example \"*\") can "
@@ -404,7 +414,7 @@ msgstr ""
 "<code>defaultServer</code> という名前のブロックがあればそれを、なければ "
 "<code>default</code> を使います。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:533
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:641
 msgid "Certificates used by TLS blocks have expired or expire soon:"
 msgstr ""
 "TLS ブロックが使う証明書のうち、期限切れまたはまもなく期限が切れるものがあり"
@@ -418,7 +428,7 @@ msgstr ""
 "TTL として使う属性を変えます。属性番号、または <code>ベンダー:属性</code> で"
 "指定します。意味を理解している場合だけ変更してください。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:643
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:760
 msgid "Check configuration"
 msgstr "設定を検証"
 
@@ -446,7 +456,7 @@ msgstr ""
 "上流サーバーとの接続は、概要ページで確認してください。今後の変更は、通常の"
 "ページで行います。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:393
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:491
 msgid ""
 "Checked %s, generated at %s. Settings applied while the service was stopped "
 "are not included until it starts again."
@@ -454,11 +464,11 @@ msgstr ""
 "%s（生成日時: %s）を検査しました。サービスの停止中に適用した設定は、次に起動"
 "するまで含まれません。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:373
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:471
 msgid "Checking…"
 msgstr "検査中…"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:639
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:756
 msgid ""
 "Checks the configuration that the service generated at its last start, with "
 "\"radsecproxy -p\". This also loads the certificates and keys."
@@ -484,7 +494,7 @@ msgstr "クライアント"
 msgid "Close"
 msgstr "閉じる"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:83
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:107
 msgctxt "connection state"
 msgid "Closed after idle time"
 msgstr "無通信のため切断"
@@ -493,35 +503,35 @@ msgstr "無通信のため切断"
 msgid "Common name (CN)"
 msgstr "コモンネーム（CN）"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:638
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:755
 msgid "Configuration check"
 msgstr "設定の検証"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:78
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:102
 msgctxt "connection state"
 msgid "Connected"
 msgstr "接続済み"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:79
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:103
 msgctxt "connection state"
 msgid "Connecting"
 msgstr "接続を試行中"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:347
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:445
 msgid "Connection"
 msgstr "接続"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:80
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:104
 msgctxt "connection state"
 msgid "Connection failed"
 msgstr "接続失敗"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:81
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:105
 msgctxt "connection state"
 msgid "Connection lost"
 msgstr "切断"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:633
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:750
 msgid "Connections and log"
 msgstr "接続とログ"
 
@@ -529,7 +539,7 @@ msgstr "接続とログ"
 msgid "Contents"
 msgstr "内容"
 
-#: htdocs/luci-static/resources/radsecproxy/common.js:468
+#: htdocs/luci-static/resources/radsecproxy/common.js:512
 msgid "Could not back up the original configuration: %s"
 msgstr "元の設定をバックアップできませんでした: %s"
 
@@ -567,8 +577,8 @@ msgstr ""
 "F-Ticks のメッセージ専用の syslog ファシリティ。例: <code>x-syslog:///"
 "LOG_LOCAL5</code>。ファイルの URL は使えません。"
 
-#: htdocs/luci-static/resources/radsecproxy/common.js:571
-#: htdocs/luci-static/resources/radsecproxy/common.js:636
+#: htdocs/luci-static/resources/radsecproxy/common.js:617
+#: htdocs/luci-static/resources/radsecproxy/common.js:682
 #: htdocs/luci-static/resources/radsecproxy/peer.js:118
 #: htdocs/luci-static/resources/radsecproxy/peer.js:140
 msgid "Default"
@@ -658,15 +668,15 @@ msgstr ""
 "クが必要です（openssl-rehash を参照）。通常は CA 証明書ファイルの方が簡単で"
 "す。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:263
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:319
 msgid "Disable autostart"
 msgstr "自動起動を無効化"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:268
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:324
 msgid "Disabled"
 msgstr "無効"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:163
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:219
 msgid "Disabled (not running)"
 msgstr "無効（停止中）"
 
@@ -686,11 +696,11 @@ msgstr "動的検索"
 msgid "EC P-256 (recommended)"
 msgstr "EC P-256（推奨）"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:264
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:320
 msgid "Enable autostart"
 msgstr "自動起動を有効化"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:268
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:324
 msgid "Enabled"
 msgstr "有効"
 
@@ -754,7 +764,7 @@ msgstr "あと %d 日で期限切れ（%s）"
 msgid "External configuration file"
 msgstr "外部設定ファイル"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:648
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:765
 msgid "External configuration files"
 msgstr "外部設定ファイル"
 
@@ -803,6 +813,14 @@ msgstr ""
 "プロセス ID を書き込むファイル。OpenWrt のサービス管理（procd）がプロセスを監"
 "視するので、通常は不要です。"
 
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:605
+msgid ""
+"Files not shown: %d. Only /etc/radsecproxy.conf and files in /etc/"
+"radsecproxy/ are shown here, except private keys and the backup."
+msgstr ""
+"表示していないファイル: %d 件。ここに表示するのは /etc/radsecproxy.conf と /"
+"etc/radsecproxy/ のファイルだけです（秘密鍵とバックアップを除く）。"
+
 #: htdocs/luci-static/resources/view/radsecproxy/servers.js:42
 msgid ""
 "Find the server for a realm at run time: <code>naptr:service</code>, "
@@ -822,7 +840,7 @@ msgstr "全般"
 msgid "Generate"
 msgstr "生成"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:269
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:325
 msgid "Generated configuration"
 msgstr "生成された設定"
 
@@ -831,7 +849,7 @@ msgstr "生成された設定"
 msgid "Global Options"
 msgstr "グローバル設定"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:470
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:573
 msgid "Global options"
 msgstr "グローバル設定"
 
@@ -873,6 +891,12 @@ msgstr "IPv4 のみ"
 msgid "IPv6 only"
 msgstr "IPv6 のみ"
 
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:392
+msgid "If one of them is your access point, correct the host of its client."
+msgstr ""
+"この中に自分のアクセスポイントがある場合は、そのクライアントのホストを直して"
+"ください。"
+
 #: htdocs/luci-static/resources/view/radsecproxy/clients.js:46
 msgid "Institution to report in F-Ticks logging. Default: the client name."
 msgstr "F-Ticks ログに記録する機関名。既定はクライアント名です。"
@@ -889,7 +913,7 @@ msgstr "VendorKeyHashed と FullyKeyHashed で使う HMAC の鍵。"
 msgid "Key type"
 msgstr "鍵の種類"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:348
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:446
 msgid "Last event"
 msgstr "最後のイベント"
 
@@ -944,7 +968,7 @@ msgstr ""
 msgid "Modify attribute"
 msgstr "属性の変更"
 
-#: htdocs/luci-static/resources/radsecproxy/common.js:541
+#: htdocs/luci-static/resources/radsecproxy/common.js:587
 #: htdocs/luci-static/resources/view/radsecproxy/clients.js:21
 #: htdocs/luci-static/resources/view/radsecproxy/quicksetup.js:465
 #: htdocs/luci-static/resources/view/radsecproxy/quicksetup.js:498
@@ -994,20 +1018,20 @@ msgstr ""
 "クライアントがありません。radsecproxy には、少なくとも1つのクライアントと1つ"
 "のレルムが必要です。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:85
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:109
 msgctxt "connection state"
 msgid "No connection (UDP)"
 msgstr "接続なし（UDP）"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:400
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:498
 msgid "No errors were found, but radsecproxy printed warnings:"
 msgstr "エラーは見つかりませんでしたが、radsecproxy が次の警告を出しました:"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:403
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:501
 msgid "No errors were found."
 msgstr "エラーは見つかりませんでした。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:452
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:555
 msgid "No external configuration file is used. All settings are managed here."
 msgstr "外部設定ファイルは使っていません。すべての設定をここで管理しています。"
 
@@ -1019,12 +1043,12 @@ msgstr "保存されたファイルはまだありません。"
 msgid "No request created yet."
 msgstr "まだ CSR を作成していません。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:82
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:106
 msgctxt "connection state"
 msgid "No response"
 msgstr "応答なし"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:322
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:420
 msgid "No server is configured."
 msgstr "サーバーが設定されていません。"
 
@@ -1057,16 +1081,16 @@ msgstr "秘密鍵ではありません"
 msgid "Not checked: the setting is not applied yet."
 msgstr "未検査: この設定はまだ適用されていません。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:84
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:108
 msgctxt "connection state"
 msgid "Not connected yet"
 msgstr "未接続"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:271
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:327
 msgid "Not generated yet"
 msgstr "まだ生成されていません"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:165
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:221
 msgid "Not running"
 msgstr "停止中"
 
@@ -1078,17 +1102,21 @@ msgstr "未設定"
 msgid "Not stored yet"
 msgstr "まだ保存されていません"
 
-#: htdocs/luci-static/resources/radsecproxy/common.js:638
+#: htdocs/luci-static/resources/radsecproxy/common.js:684
 msgid "Off"
 msgstr "オフ"
 
-#: htdocs/luci-static/resources/radsecproxy/common.js:637
+#: htdocs/luci-static/resources/radsecproxy/common.js:683
 msgid "On"
 msgstr "オン"
 
 #: htdocs/luci-static/resources/view/radsecproxy/quicksetup.js:462
 msgid "Open the Certificates page"
 msgstr "証明書ページを開く"
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:381
+msgid "Open the Clients page"
+msgstr "クライアントページを開く"
 
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:270
 msgid "Optional."
@@ -1209,7 +1237,7 @@ msgstr "RSA 4096（性能の低い機器では数分かかることがありま�
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:603
 #: htdocs/luci-static/resources/view/radsecproxy/clients.js:14
 #: htdocs/luci-static/resources/view/radsecproxy/options.js:20
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:620
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:737
 #: htdocs/luci-static/resources/view/radsecproxy/quicksetup.js:435
 #: htdocs/luci-static/resources/view/radsecproxy/realms.js:13
 #: htdocs/luci-static/resources/view/radsecproxy/rewrite.js:15
@@ -1238,7 +1266,7 @@ msgstr "属性の削除"
 msgid "Remove vendor attribute"
 msgstr "ベンダー属性の削除"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:535
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:643
 msgid "Replace them on the Certificates page, then restart radsecproxy."
 msgstr "「証明書」タブで置き換えてから、radsecproxy を再起動してください。"
 
@@ -1308,7 +1336,7 @@ msgstr ""
 "ホスト名を IPv6 アドレスだけに解決します。クライアントとサーバーごとに上書き"
 "できます。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:257
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:313
 msgid "Restart"
 msgstr "再起動"
 
@@ -1403,7 +1431,7 @@ msgstr ""
 "のブロックを使い、なければ <code>default</code> を使います。属性は番号で指定"
 "します。処理は削除、変更、追加の順に行われます。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:157
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:213
 msgid "Running (PID %d)"
 msgstr "稼働中（PID %d）"
 
@@ -1411,7 +1439,7 @@ msgstr "稼働中（PID %d）"
 msgid "Save & Apply"
 msgstr "保存して適用"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:607
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:724
 msgid ""
 "Saving from this interface removes comments from /etc/config/radsecproxy. "
 "The original file is backed up to %s before the first save."
@@ -1472,7 +1500,7 @@ msgstr ""
 "設定で両方のファイルを選んでください。"
 
 #: htdocs/luci-static/resources/radsecproxy/peer.js:184
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:345
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:443
 msgid "Server"
 msgstr "サーバー"
 
@@ -1499,7 +1527,7 @@ msgstr ""
 "認証要求の転送先サーバー（優先順。フェイルオーバーします）。サーバーがなけれ"
 "ば要求は拒否されます。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:626
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:743
 msgid "Service"
 msgstr "サービス"
 
@@ -1507,7 +1535,11 @@ msgstr "サービス"
 msgid "Set the same secret on the access points."
 msgstr "アクセスポイントにも同じ共有鍵を設定してください。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:653
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:397
+msgid "Set the same shared secret on the access point and for the client."
+msgstr "アクセスポイントとクライアントに、同じ共有鍵を設定してください。"
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:770
 msgid "Settings to review"
 msgstr "確認が必要な設定"
 
@@ -1521,16 +1553,16 @@ msgstr "共有鍵"
 msgid "Show"
 msgstr "表示"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:146
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:202
 msgid "Show secrets"
 msgstr "秘密値を表示"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:233
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:415
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:289
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:518
 msgid "Show the generated configuration"
 msgstr "生成された設定を表示"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:361
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:459
 msgid "Show the log (last %d lines)"
 msgstr "ログを表示（直近 %d 行）"
 
@@ -1558,7 +1590,7 @@ msgid ""
 "listen options."
 msgstr "送信する %s 接続の送信元アドレスとポート。書式は待ち受けと同じです。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:257
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:313
 msgid "Start"
 msgstr "開始"
 
@@ -1574,7 +1606,7 @@ msgstr "適用した後に radsecproxy を開始し、自動起動を有効に�
 msgid "Starting radsecproxy…"
 msgstr "radsecproxy を開始しています…"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:267
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:323
 msgid "Status"
 msgstr "状態"
 
@@ -1584,7 +1616,7 @@ msgstr "状態"
 msgid "Status-Server"
 msgstr "Status-Server"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:260
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:316
 msgid "Stop"
 msgstr "停止"
 
@@ -1595,12 +1627,12 @@ msgid ""
 msgstr ""
 "%s の読み込みをやめる（初期設定の場合は推奨）。ファイルは削除しません。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:484
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:504
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:587
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:612
 msgid "Stop reading this file"
 msgstr "このファイルの読み込みをやめる"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:479
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:582
 msgid ""
 "Stop reading this file and manage the configuration here? Only the Include "
 "setting is removed; no file is deleted. The change is applied after you "
@@ -1609,7 +1641,7 @@ msgstr ""
 "このファイルの読み込みをやめて、ここで設定を管理しますか？Include の設定を外"
 "すだけで、ファイルは削除しません。変更は確認した後に適用されます。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:160
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:216
 msgid "Stopped because of an error (exit code %d)"
 msgstr "エラーで停止（終了コード %d）"
 
@@ -1645,7 +1677,7 @@ msgstr "TTL 属性"
 msgid "The CA that issued the certificates of the upstream servers."
 msgstr "上流サーバーの証明書を発行した CA です。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:567
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:675
 msgid ""
 "The OpenWrt service changed these values when it generated the "
 "configuration. A value containing *, ? or [ is replaced by the names of "
@@ -1655,7 +1687,7 @@ msgstr ""
 "含む値は、一致するファイル名に置き換えられます。どのファイル名にも一致しない"
 "値に変えてください:"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:190
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:246
 msgid "The action \"%s\" failed: %s"
 msgstr "操作「%s」に失敗しました: %s"
 
@@ -1689,7 +1721,7 @@ msgstr ""
 msgid "The configuration was not created: %s"
 msgstr "設定を作成できませんでした: %s"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:477
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:580
 msgid "The file does not exist, so radsecproxy cannot start with this setting."
 msgstr "ファイルがないため、この設定では radsecproxy を起動できません。"
 
@@ -1730,11 +1762,31 @@ msgstr "グローバル設定で %s の読み込みをやめます。ファイ�
 msgid "The key was not created: %s"
 msgstr "鍵を作成できませんでした: %s"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:606
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:410
+msgid ""
+"The log destination in the global options is not syslog, so the log and the "
+"connection states cannot be shown here."
+msgstr ""
+"グローバル設定のログの出力先が syslog ではないため、ここにはログと接続状態を"
+"表示できません。"
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:511
+msgid ""
+"The messages of radsecproxy are not shown, because an Include option refers "
+"to a file outside of /etc/radsecproxy.conf and /etc/radsecproxy/, and the "
+"messages can contain lines of that file. To see them, run \"radsecproxy -c "
+"%s -p\" on the device."
+msgstr ""
+"radsecproxy のメッセージは表示していません。/etc/radsecproxy.conf と /etc/"
+"radsecproxy/ 以外のファイルを Include で読み込んでおり、その内容がメッセージ"
+"に含まれることがあるためです。確認するには、機器の上で「radsecproxy -c %s -"
+"p」を実行してください。"
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:723
 msgid "The original configuration file was backed up to %s on %s."
 msgstr "元の設定ファイルは %s にバックアップ済みです（%s）。"
 
-#: htdocs/luci-static/resources/radsecproxy/common.js:471
+#: htdocs/luci-static/resources/radsecproxy/common.js:515
 msgid "The original configuration was backed up to %s."
 msgstr "元の設定を %s にバックアップしました。"
 
@@ -1778,7 +1830,7 @@ msgstr "秘密鍵を %s に、CSR を %s に保存しました。"
 msgid "The private key was stored as %s."
 msgstr "秘密鍵を %s として保存しました。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:234
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:290
 msgid ""
 "The service generates this file from the settings each time radsecproxy "
 "starts, and radsecproxy reads it."
@@ -1786,7 +1838,7 @@ msgstr ""
 "radsecproxy の起動のたびにサービスが設定から生成し、radsecproxy が読み込む"
 "ファイルです。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:239
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:295
 msgid ""
 "The settings have changed since this file was generated. The changes are "
 "included after they are applied and radsecproxy starts again."
@@ -1803,14 +1855,14 @@ msgstr ""
 msgid "The two servers need different names."
 msgstr "2台のサーバーには別の名前を付けてください。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:595
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:712
 msgid ""
 "There are %d settings that this interface does not support. They are kept as "
 "they are."
 msgstr ""
 "この画面が対応していない設定が %d 件あります。これらはそのまま残します。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:383
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:481
 msgid ""
 "There is no generated configuration yet. The service generates it from the "
 "settings each time it starts; start radsecproxy once, then check again."
@@ -1818,7 +1870,7 @@ msgstr ""
 "生成された設定がまだありません。サービスは起動するたびに設定から生成します。"
 "radsecproxy を一度起動してから、もう一度検証してください。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:585
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:702
 msgid ""
 "These options are ignored by the OpenWrt service because of their spelling:"
 msgstr "次のオプションは、綴りのために OpenWrt のサービスに無視されています:"
@@ -1840,7 +1892,7 @@ msgstr ""
 "してください。"
 
 #: htdocs/luci-static/resources/radsecproxy/peer.js:80
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:346
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:444
 msgid "Transport"
 msgstr "通信方式"
 
@@ -1871,6 +1923,11 @@ msgid ""
 msgstr ""
 "UDP と TCP では、RADIUS のデータの大部分が暗号化されずに送られます。信頼でき"
 "るネットワークでだけ使ってください。"
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:110
+msgctxt "connection state"
+msgid "Unknown"
+msgstr "不明"
 
 #: htdocs/luci-static/resources/view/radsecproxy/certificates.js:152
 msgid "Unknown contents"
@@ -1962,7 +2019,7 @@ msgstr "通常はこの機器のホスト名か、認証局から指定された
 msgid "Valid until"
 msgstr "有効期限"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:557
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:665
 msgid ""
 "Values with *, ? or [ could not be compared with the generated "
 "configuration, because the settings changed after the service last started."
@@ -1996,11 +2053,19 @@ msgstr "ファイルパスにはワイルドカード（*、?、[）を使えま
 msgid "and %d more certificates in this file"
 msgstr "ほかに %d 個の証明書を含みます"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:190
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:246
 msgid "exit code %d"
 msgstr "終了コード %d"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:460
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:694
+msgid ""
+"radsecproxy 1.11.5 fixes this. Until the package is updated, allow only the "
+"addresses of your own devices as client hosts."
+msgstr ""
+"radsecproxy 1.11.5 で修正されています。パッケージが更新されるまでは、クライア"
+"ントのホストに自分の機器のアドレスだけを指定してください。"
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:563
 msgid ""
 "radsecproxy also reads external configuration files. Their contents are "
 "shown read-only; this interface never changes or converts them."
@@ -2016,8 +2081,24 @@ msgstr ""
 "radsecproxy が知らないオプションがあります。外部ファイルにある場合はそのファ"
 "イルを編集し、そうでなければオプションの綴りを確認してください。"
 
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:391
+msgid ""
+"radsecproxy ignores requests from these addresses, because they do not match "
+"the host of any client:"
+msgstr ""
+"次のアドレスからの要求は、どのクライアントのホストにも一致しないため、"
+"radsecproxy が無視しています:"
+
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:396
+msgid ""
+"radsecproxy ignores requests from these clients, because they could not be "
+"verified. Usually the shared secret is different:"
+msgstr ""
+"次のクライアントからの要求は、正しいことを確認できないため、radsecproxy が無"
+"視しています。多くの場合、共有鍵が一致していません:"
+
 #: htdocs/luci-static/resources/view/radsecproxy/options.js:21
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:622
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:739
 msgid ""
 "radsecproxy is a generic RADIUS proxy that supports RADIUS over UDP, TCP, "
 "TLS (RadSec) and DTLS."
@@ -2025,15 +2106,15 @@ msgstr ""
 "radsecproxy は、UDP、TCP、TLS（RadSec）、DTLS による RADIUS に対応した汎用の "
 "RADIUS プロキシです。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:615
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:732
 msgid "radsecproxy is not installed."
 msgstr "radsecproxy がインストールされていません。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:319
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:417
 msgid "radsecproxy is not running."
 msgstr "radsecproxy は稼働していません。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:286
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:342
 msgid ""
 "radsecproxy is not running. Applying configuration changes does not start it "
 "and does not regenerate its configuration file; use \"Start\"."
@@ -2054,11 +2135,11 @@ msgstr ""
 "ん。アクセスポイントが LAN ゾーン以外にある場合は、そこからの UDP 1812 と "
 "1813 を許可してください。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:397
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:495
 msgid "radsecproxy reported an error (exit code %d)."
 msgstr "radsecproxy がエラーを報告しました（終了コード %d）。"
 
-#: htdocs/luci-static/resources/view/radsecproxy/overview.js:281
+#: htdocs/luci-static/resources/view/radsecproxy/overview.js:337
 msgid ""
 "radsecproxy stopped because of an error. Its configuration errors are not "
 "written to the system log; use \"Check configuration\" below to see them."

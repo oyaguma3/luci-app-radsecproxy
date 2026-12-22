@@ -43,7 +43,7 @@ return common.RadsecView.extend({
 		o.value('5', _('5 - Everything'));
 
 		o = common.option(s, 'general', form.Value, 'LogDestination', _('Log destination'),
-			_('A syslog URL such as <code>x-syslog:///LOG_LOCAL0</code> or a file URL such as <code>file:///tmp/radsecproxy.log</code>. Note that the OpenWrt service runs radsecproxy in the foreground (<code>-f</code>), and the radsecproxy documentation states that this option is ignored in that case. By default, messages go to syslog with the daemon facility.'));
+			_('A syslog URL such as <code>x-syslog:///LOG_LOCAL0</code> or a file URL such as <code>file:///tmp/radsecproxy.log</code>. By default, messages go to syslog with the daemon facility. With another destination than syslog, the overview page cannot show the log and the connection states.'));
 		o.placeholder = 'x-syslog:///';
 
 		/* Listen and Source */

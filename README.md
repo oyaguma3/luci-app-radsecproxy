@@ -58,7 +58,7 @@ on OpenWrt.
 
 ## Requirements
 
-- OpenWrt 25.12 (tested on 25.12.6). OpenWrt 24.10 and older are not
+- OpenWrt 25.12 (tested on 25.12.6 and 25.12.7). OpenWrt 24.10 and older are not
   supported.
 - `radsecproxy` and `openssl-util` from the official package feeds (installed
   automatically as dependencies).
@@ -66,7 +66,7 @@ on OpenWrt.
 ### Storage and memory (approximate)
 
 Rough figures to judge whether a small router can run this. They were
-measured with OpenWrt 25.12.6 on a Raspberry Pi 4 and taken from the official
+measured with OpenWrt 25.12 on a Raspberry Pi 4 and taken from the official
 package index for `mipsel_24kc` (typical MT7621 routers); other targets differ
 somewhat.
 
@@ -75,12 +75,12 @@ include it).
 
 | Packages | Download | Installed |
 |---|---|---|
-| `luci-app-radsecproxy` (+ `luci-i18n-radsecproxy-ja`) | 33 KiB (+ 12 KiB) | 106 KiB (+ 32 KiB) |
-| Dependencies: `radsecproxy`, `libopenssl3`, `libopenssl-conf`, `openssl-util`, `libnettle8` | about 2.4 MiB | about 5.9 MiB |
+| `luci-app-radsecproxy` (+ `luci-i18n-radsecproxy-ja`) | 34 KiB (+ 13 KiB) | 113 KiB (+ 34 KiB) |
+| Dependencies: `radsecproxy`, `libopenssl3`, `libopenssl-conf`, `openssl-util`, `libnettle8`, `libgmp10` | about 2.9 MiB | about 6.8 MiB |
 
 `libopenssl3` accounts for most of it; default images do not include it.
 Depending on how well the overlay file system compresses, plan for about
-3–6 MiB of free space, and keep some margin for package updates and logs.
+3–7 MiB of free space, and keep some margin for package updates and logs.
 Devices with 16 MiB of flash are usually too tight once LuCI is installed;
 32 MiB or more is comfortable. Certificates, keys and requests in
 `/etc/radsecproxy/` take only a few KiB.
@@ -101,11 +101,22 @@ discourages devices with only 64 MiB of RAM for current releases.
 ## Installation
 
 Download the packages from the
-[Releases](https://github.com/oyaguma3/luci-app-radsecproxy/releases) page and
-copy them to the router. The packages are not signed, so install them with
-`--allow-untrusted`:
+[Releases](https://github.com/oyaguma3/luci-app-radsecproxy/releases) page to
+your computer. The packages are not signed, so they cannot be installed with
+**System → Software** in LuCI. Copy them to the router and install them over
+SSH. In a terminal on your computer (PowerShell on Windows), in the folder with
+the downloaded files:
 
 ```sh
+scp -O luci-app-radsecproxy-<version>.apk luci-i18n-radsecproxy-ja-<version>.apk root@<router address>:/tmp/
+ssh root@<router address>
+```
+
+Leave out the second file if you do not need the Japanese translation. Then, on
+the router (it needs Internet access to fetch the dependencies):
+
+```sh
+cd /tmp
 apk update
 apk add --allow-untrusted ./luci-app-radsecproxy-<version>.apk
 # Optional: Japanese translation
@@ -154,9 +165,10 @@ deliberately relies on:
   replaced by matching file names. The overview page reports values that were
   changed this way.
 - `StatusServer` can only be on or off (not `minimal` or `auto`).
-- The service runs radsecproxy in the foreground, so `LogDestination` has no
-  effect and configuration errors do not reach the system log. Use
+- Configuration errors at startup do not reach the system log. Use
   **Check configuration** instead.
+- The overview page reads the log and the connection states from the system
+  log. They are not available if `LogDestination` is a file.
 - While radsecproxy is stopped, applying changes neither starts it nor
   regenerates its configuration file.
 
@@ -164,6 +176,27 @@ List fields (hosts, listen addresses, rewrite attributes and so on) use LuCI's
 standard dynamic list. An entry cannot be edited in place once added: remove it
 with **×** (or Backspace/Delete) and add the corrected value. Entries can be
 reordered by dragging.
+
+## Security
+
+- **Treat write access to this interface as root access.** radsecproxy runs as
+  root, and its settings can name commands to run and files to write (for
+  example `dynamicLookupCommand` and `LogDestination`). If you give LuCI
+  accounts other than root access to `luci-app-radsecproxy`, give write access
+  only to trusted administrators. Accounts with read access can see shared
+  secrets.
+- **Keep OpenWrt up to date.** OpenWrt 25.12.7 fixes serious problems in
+  uhttpd, the web server of LuCI
+  ([GHSA-788h-w5m4-j5xv](https://github.com/openwrt/uhttpd/security/advisories/GHSA-788h-w5m4-j5xv)).
+- **radsecproxy 1.11.2**, which OpenWrt 25.12 ships as of 25.12.7, has known
+  problems that newer versions fix:
+  - [GHSA-mf4w-p52g-j253](https://github.com/radsecproxy/radsecproxy/security/advisories/GHSA-mf4w-p52g-j253)
+    (fixed in 1.11.5): a crafted packet can stop radsecproxy if a rewrite
+    block with `modifyAttribute` is in use. The overview page warns about such
+    blocks. Allow only the addresses of your own devices as client hosts.
+  - [CVE-2026-104201](https://github.com/radsecproxy/radsecproxy/security/advisories/GHSA-wj29-mxmc-q98c)
+    (fixed in 1.11.4): a malicious upstream server can corrupt the memory of
+    radsecproxy. There is no workaround; connect only to servers you trust.
 
 ## Files
 

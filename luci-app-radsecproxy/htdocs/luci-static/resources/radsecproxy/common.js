@@ -461,6 +461,50 @@ function includeValues(s) {
 	return isEmpty(v) ? [] : L.toArray(v);
 }
 
+/* Whether radsecproxy logs to syslog, which the overview page reads. */
+function logsToSyslog() {
+	return !uci.sections('radsecproxy', 'options').some((s) => {
+		const dest = effectiveValue(s, 'LogDestination');
+
+		return !isEmpty(dest) && !/^x-syslog:/i.test(dest);
+	});
+}
+
+/* Compare dotted version numbers: negative if a is older than b. */
+function compareVersions(a, b) {
+	const x = String(a).split('.'), y = String(b).split('.');
+
+	for (let i = 0; i < Math.max(x.length, y.length); i++) {
+		const d = (+x[i] || 0) - (+y[i] || 0);
+
+		if (d)
+			return d;
+	}
+
+	return 0;
+}
+
+/*
+ * Rewrite blocks in use that let a crafted packet crash radsecproxy before
+ * 1.11.5 (GHSA-mf4w-p52g-j253): blocks that modify attributes. The init
+ * script does not convert the other affected options.
+ */
+function crashingRewrites(version) {
+	if (!version || compareVersions(version, '1.11.5') >= 0)
+		return [];
+
+	const used = new Set([ 'default', 'defaultClient', 'defaultServer' ]);
+
+	for (const stype of [ 'client', 'server' ])
+		for (const s of uci.sections('radsecproxy', stype))
+			for (const opt of [ 'rewrite', 'rewriteIn', 'rewriteOut' ])
+				used.add(effectiveValue(s, opt));
+
+	return uci.sections('radsecproxy', 'rewrite')
+		.filter(s => used.has(s.name) && !isEmpty(effectiveValue(s, 'modifyAttribute')))
+		.map(s => s.name);
+}
+
 /* Back up /etc/config/radsecproxy once, before the first write from LuCI. */
 function backupOnce() {
 	return callBackup().then((res) => {
@@ -468,7 +512,7 @@ function backupOnce() {
 			throw new Error(_('Could not back up the original configuration: %s').format(res.error));
 
 		if (res?.created)
-			ui.addTimeLimitedNotification(null, E('p', _('The original configuration was backed up to %s.').format(res.backup.path)), 10000, 'info');
+			ui.addTimeLimitedNotification(null, E('p', {}, [ _('The original configuration was backed up to %s.').format(res.backup.path) ]), 10000, 'info');
 
 		return res;
 	});
@@ -487,7 +531,7 @@ function blockNames(stype) {
 const RadsecView = view.extend({
 	handleSave(ev) {
 		return backupOnce().then(() => view.prototype.handleSave.call(this, ev), (err) => {
-			ui.addNotification(null, E('p', err.message), 'error');
+			ui.addNotification(null, E('p', {}, [ err.message ]), 'error');
 			throw err;
 		});
 	}
@@ -518,6 +562,8 @@ return baseclass.extend({
 	fileExpiry,
 	expiryText,
 	tlsFileUsage,
+	logsToSyslog,
+	crashingRewrites,
 	backupOnce,
 	findExpandedValues,
 	analyseConfig,

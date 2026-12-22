@@ -2,6 +2,43 @@
 
 All notable changes to luci-app-radsecproxy are listed here.
 
+## [0.2.1] - 2026-12-22
+
+### Security
+
+- LuCI accounts other than root that may use this interface could read files
+  that only root can read. The contents of included files are now shown only
+  for `/etc/radsecproxy.conf` and files in `/etc/radsecproxy/`, except private
+  keys and the backup, and the messages of **Check configuration** are not
+  shown if another file is included. Setups where only root logs in to LuCI
+  are not affected.
+- Messages in notifications are inserted as text, not as HTML.
+
+### Added
+
+- **Overview** warns about rewrite blocks that let a crafted packet stop
+  radsecproxy before 1.11.5 (GHSA-mf4w-p52g-j253).
+- **Overview** warns when radsecproxy ignores requests because the sender does
+  not match any client, or because the shared secret is probably different.
+  The server states do not show these mistakes. The setup guides explain them
+  as well.
+- README: security notes, and how to copy the packages to the router and
+  install them.
+
+### Fixed
+
+- `LogDestination` does work with the OpenWrt package; the interface and the
+  documentation said that it is ignored. **Overview** now says that the log
+  and the connection states are not available if the log does not go to
+  syslog.
+- **Overview** evaluates the latest 500 log messages instead of 100 for the
+  connection states, so that repeated messages do not hide them.
+- README: `libgmp10` was missing from the dependencies and their size.
+
+### Changed
+
+- Packages are built with the OpenWrt 25.12.7 SDK.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

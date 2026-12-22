@@ -424,7 +424,7 @@ return common.RadsecView.extend({
 			ui.changes.apply(true);
 		}).catch((err) => {
 			ui.hideModal();
-			ui.addNotification(null, E('p', _('The configuration was not created: %s').format(err.message)), 'error');
+			ui.addNotification(null, E('p', {}, [ _('The configuration was not created: %s').format(err.message) ]), 'error');
 		});
 	},
 

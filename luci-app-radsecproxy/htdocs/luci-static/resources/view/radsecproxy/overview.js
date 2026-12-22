@@ -51,6 +51,12 @@ const HINTS = [
 /* Number of log lines shown on the page. */
 const LOG_LINES = 100;
 
+/*
+ * Number of log lines evaluated. An access point that is ignored retries all
+ * the time, and must not push the connection messages out of view.
+ */
+const LOG_SCAN_LINES = 500;
+
 /* A system log line: time, process id and message. */
 const LOG_LINE = /^(\w{3} \w{3} +\d+ [\d:]+ \d{4}) \S+ radsecproxy\[(\d+)\]: (.*)$/;
 
@@ -74,6 +80,24 @@ const LOG_EVENTS = [
 	{ re: /^timeouth: idle timeout for server (.+?) \(/, state: 'idle' }
 ];
 
+/*
+ * Log messages about requests that radsecproxy ignores. The wording of the
+ * shared secret messages differs before and since 1.11.3.
+ */
+const IGNORED_PEERS = [
+	/^radudpget: got packet from wrong or unknown (?<via>UDP) peer (?<from>\S+), ignoring$/,
+	/^(?:tls|dtls)servernew: ignoring request, no matching (?<via>TLS|DTLS) client for (?<from>\S+)$/
+];
+
+const SECRET_MISMATCHES = [
+	/^radsrv: ignoring request from (?<from>.+) \((?<via>\S+)\), message-authenticator invalid\.$/,
+	/^radsrv: invalid message-authenticator in .+ \(id \d+\) from (?<from>.+) \((?<via>\S+)\)$/,
+	/^radsrv: message decode\/validation error \(code \d+, id \d+ \?\) from (?<from>.+) \((?<via>\S+)\)$/
+];
+
+/* Number of senders listed in one warning. */
+const SENDERS_SHOWN = 10;
+
 const CONNECTION_STATES = {
 	up: { label: () => _('Connected', 'connection state'), color: '#2e7d32' },
 	connecting: { label: () => _('Connecting', 'connection state'), color: null },
@@ -82,7 +106,8 @@ const CONNECTION_STATES = {
 	noresponse: { label: () => _('No response', 'connection state'), color: '#c86400' },
 	idle: { label: () => _('Closed after idle time', 'connection state'), color: null },
 	none: { label: () => _('Not connected yet', 'connection state'), color: null },
-	udp: { label: () => _('No connection (UDP)', 'connection state'), color: null }
+	udp: { label: () => _('No connection (UDP)', 'connection state'), color: null },
+	unknown: { label: () => _('Unknown', 'connection state'), color: null }
 };
 
 /*
@@ -109,6 +134,37 @@ function connectionEvents(lines, pid) {
 	}
 
 	return events;
+}
+
+/*
+ * The senders in the messages of the running process (pid) that match one of
+ * the patterns, latest first, with the number of messages and the last time.
+ */
+function ignoredSenders(lines, pid, patterns) {
+	const senders = new Map();
+
+	for (const line of lines ?? []) {
+		const m = LOG_LINE.exec(line);
+
+		if (!m || +m[2] !== pid)
+			continue;
+
+		for (const re of patterns) {
+			const e = re.exec(m[3]);
+
+			if (e) {
+				const label = `${e.groups.from} (${e.groups.via})`;
+				const count = (senders.get(label)?.count ?? 0) + 1;
+
+				/* Insert again, so that the Map is in the order of the last message. */
+				senders.delete(label);
+				senders.set(label, { label, count, time: m[1] });
+				break;
+			}
+		}
+	}
+
+	return [ ...senders.values() ].reverse();
 }
 
 function formatTime(epoch) {
@@ -173,7 +229,7 @@ return common.RadsecView.extend({
 			common.callGetGenerated(),
 			uci.load('radsecproxy').then(() => uci.changes()),
 			L.resolveDefault(common.callGetCertificates(), { files: [] }),
-			L.resolveDefault(common.callGetLog(LOG_LINES), { lines: [] })
+			L.resolveDefault(common.callGetLog(LOG_SCAN_LINES), { lines: [] })
 		]);
 	},
 
@@ -187,7 +243,7 @@ return common.RadsecView.extend({
 
 		return common.callSetService(action).then((res) => {
 			if (res?.error || res?.result === false)
-				ui.addNotification(null, E('p', _('The action "%s" failed: %s').format(action, res?.error ?? _('exit code %d').format(res?.code))), 'error');
+				ui.addNotification(null, E('p', {}, [ _('The action "%s" failed: %s').format(action, res?.error ?? _('exit code %d').format(res?.code)) ]), 'error');
 		}).then(() => this.refreshStatus(true)).then(() => this.refreshConnections());
 	},
 
@@ -295,7 +351,7 @@ return common.RadsecView.extend({
 
 	/* Re-render when the log has new radsecproxy lines or the process changed. */
 	refreshConnections() {
-		return L.resolveDefault(common.callGetLog(LOG_LINES), { lines: [] }).then((log) => {
+		return L.resolveDefault(common.callGetLog(LOG_SCAN_LINES), { lines: [] }).then((log) => {
 			const lines = log?.lines ?? [];
 			const key = JSON.stringify([ this.pid, log?.total, lines[lines.length - 1] ]);
 
@@ -310,10 +366,52 @@ return common.RadsecView.extend({
 		});
 	},
 
+	/* Requests that radsecproxy ignores, which the server states do not show. */
+	renderIgnored(lines) {
+		const warning = (senders, cause, action) => E('div', { 'class': 'alert-message warning' }, [
+			E('p', {}, [ cause ]),
+			E('ul', {}, [
+				...senders.slice(0, SENDERS_SHOWN).map(s => E('li', {}, [
+					_('%s: %d ignored, last at %s').format(s.label, s.count, s.time)
+				])),
+				...(senders.length > SENDERS_SHOWN ? [ E('li', {}, [ '…' ]) ] : [])
+			]),
+			E('p', {}, [
+				action, ' ',
+				E('a', { 'href': L.url('admin/services/radsecproxy/clients') }, [ _('Open the Clients page') ])
+			])
+		]);
+
+		const unknown = ignoredSenders(lines, this.pid, IGNORED_PEERS);
+		const mismatched = ignoredSenders(lines, this.pid, SECRET_MISMATCHES);
+		const nodes = [];
+
+		if (unknown.length)
+			nodes.push(warning(unknown,
+				_('radsecproxy ignores requests from these addresses, because they do not match the host of any client:'),
+				_('If one of them is your access point, correct the host of its client.')));
+
+		if (mismatched.length)
+			nodes.push(warning(mismatched,
+				_('radsecproxy ignores requests from these clients, because they could not be verified. Usually the shared secret is different:'),
+				_('Set the same shared secret on the access point and for the client.')));
+
+		return nodes;
+	},
+
 	renderConnections(log, open) {
 		const lines = log?.lines ?? [];
 		const servers = uci.sections('radsecproxy', 'server').filter(s => s.name);
+		const syslog = common.logsToSyslog();
 		const nodes = [];
+
+		if (!syslog)
+			nodes.push(E('div', { 'class': 'alert-message notice' }, [
+				_('The log destination in the global options is not syslog, so the log and the connection states cannot be shown here.')
+			]));
+
+		if (this.pid != null)
+			nodes.push(...this.renderIgnored(lines));
 
 		if (this.pid == null) {
 			nodes.push(E('p', {}, [ _('radsecproxy is not running.') ]));
@@ -327,7 +425,7 @@ return common.RadsecView.extend({
 			const rows = servers.map((s) => {
 				const type = String(s.type ?? '').toLowerCase();
 				const ev = (type === 'udp') ? null : events.get(s.name);
-				const state = CONNECTION_STATES[(type === 'udp') ? 'udp' : (ev?.state ?? 'none')];
+				const state = CONNECTION_STATES[(type === 'udp') ? 'udp' : (ev?.state ?? (syslog ? 'none' : 'unknown'))];
 
 				return E('tr', { 'class': 'tr' }, [
 					E('td', { 'class': 'td left' }, [ s.name ]),
@@ -359,7 +457,7 @@ return common.RadsecView.extend({
 
 		nodes.push(E('details', logAttrs, [
 			E('summary', {}, [ _('Show the log (last %d lines)').format(LOG_LINES) ]),
-			E('pre', { 'class': 'command-output' }, [ lines.length ? lines.join('\n') : _('(no output)') ])
+			E('pre', { 'class': 'command-output' }, [ lines.length ? lines.slice(-LOG_LINES).join('\n') : _('(no output)') ])
 		]));
 
 		return nodes;
@@ -408,7 +506,12 @@ return common.RadsecView.extend({
 		if ((!ok || warnings.length) && hints.length)
 			nodes.push(E('ul', {}, hints));
 
-		nodes.push(E('pre', { 'class': 'command-output' }, [ res.output || _('(no output)') ]));
+		if (res.output_hidden)
+			nodes.push(E('p', {}, [
+				_('The messages of radsecproxy are not shown, because an Include option refers to a file outside of /etc/radsecproxy.conf and /etc/radsecproxy/, and the messages can contain lines of that file. To see them, run "radsecproxy -c %s -p" on the device.').format(res.generated.path)
+			]));
+		else
+			nodes.push(E('pre', { 'class': 'command-output' }, [ res.output || _('(no output)') ]));
 
 		if (res.conf != null)
 			nodes.push(E('details', {}, [
@@ -443,7 +546,7 @@ return common.RadsecView.extend({
 			ui.changes.renderChangeIndicator(changes);
 			ui.changes.displayChanges();
 		}).catch((err) => {
-			ui.addNotification(null, E('p', err.message), 'error');
+			ui.addNotification(null, E('p', {}, [ err.message ]), 'error');
 		});
 	},
 
@@ -472,7 +575,7 @@ return common.RadsecView.extend({
 			const files = inc.files ?? [];
 			const box = [ E('h4', {}, [ '%s: %s'.format(where, inc.pattern) ]) ];
 
-			if (!files.length) {
+			if (!files.length && !inc.hidden) {
 				box.push(E('div', { 'class': 'alert-message warning' }, [
 					E('p', {}, [ _('The file does not exist, so radsecproxy cannot start with this setting.') ]),
 					(inc.section_type === 'options')
@@ -497,7 +600,12 @@ return common.RadsecView.extend({
 				]));
 			}
 
-			if (files.length)
+			if (inc.hidden)
+				box.push(E('p', {}, [
+					_('Files not shown: %d. Only /etc/radsecproxy.conf and files in /etc/radsecproxy/ are shown here, except private keys and the backup.').format(inc.hidden)
+				]));
+
+			if (files.length || inc.hidden)
 				box.push(E('button', {
 					'class': 'cbi-button cbi-button-negative',
 					'click': ui.createHandlerFn(this, 'handleRemoveInclude', inc.section, inc.pattern)
@@ -578,7 +686,16 @@ return common.RadsecView.extend({
 	renderUnmanaged(status, generated, changes) {
 		const { ignored, unsupported } = common.analyseConfig();
 		const nodes = this.renderExpanded(generated, changes);
-		const expanded = nodes.length > 0;
+		const crashing = common.crashingRewrites(generated?.version);
+
+		if (crashing.length)
+			nodes.push(E('div', { 'class': 'alert-message warning' }, [
+				E('p', {}, [ _('A crafted packet can stop radsecproxy %s while these rewrite blocks that modify attributes are in use: %s').format(generated.version, crashing.join(', ')) ]),
+				E('p', {}, [ _('radsecproxy 1.11.5 fixes this. Until the package is updated, allow only the addresses of your own devices as client hosts.') ]),
+				E('p', {}, [ E('a', { 'href': 'https://github.com/radsecproxy/radsecproxy/security/advisories/GHSA-mf4w-p52g-j253', 'target': '_blank', 'rel': 'noreferrer' }, [ 'GHSA-mf4w-p52g-j253' ]) ])
+			]));
+
+		const reported = nodes.length > 0;
 
 		if (ignored.length)
 			nodes.push(E('div', { 'class': 'alert-message warning' }, [
@@ -598,7 +715,7 @@ return common.RadsecView.extend({
 				])))
 			]));
 
-		if (!ignored.length && !unsupported.length && !expanded)
+		if (!ignored.length && !unsupported.length && !reported)
 			nodes.push(E('p', {}, [ _('All settings can be edited in this interface.') ]));
 
 		nodes.push(E('p', {}, [

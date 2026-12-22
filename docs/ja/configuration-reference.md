@@ -163,7 +163,7 @@ realm '*' {
 | タブ | 画面の項目 | UCI / conf | 備考 |
 |---|---|---|---|
 | 全般 | ログレベル | `LogLevel` | 1〜5。既定は 2 |
-| 全般 | ログの出力先 | `LogDestination` | `-f` で動くため、radsecproxy のドキュメント上は無視される |
+| 全般 | ログの出力先 | `LogDestination` | `x-syslog:///…` か `file:///…`。ファイルにすると、概要ページでログと接続状態を表示できない |
 | 待ち受けと送信元 | 待ち受け（UDP/TCP/TLS/DTLS） | `ListenUDP` / `ListenTCP` / `ListenTLS` / `ListenDTLS` | リスト。例: `*:1812`、`[2001:db8::1]:2083` |
 | 待ち受けと送信元 | 送信元（UDP/TCP/TLS/DTLS） | `SourceUDP` / `SourceTCP` / `SourceTLS` / `SourceDTLS` | 上流へ接続するときの、自分側のアドレスとポート |
 | 詳細設定 | ループ防止 | `LoopPrevention` | 真偽値 |
@@ -271,7 +271,6 @@ TLS タブの項目は、通信方式が TLS か DTLS のときだけ表示さ�
 
 ほかに、次の点にも注意してください。
 
-- `LogDestination` は、`-f` で動くため効きません。
 - 名前の照合に `ServerName` が使えないので、サーバーの「ホスト」には、相手の証明書に書かれている名前を入れます。IP アドレスで指定する場合は、証明書の SAN にその IP が必要です。
 - 画面で扱わないオプションやセクションが UCI にあっても、**消さずにそのまま残します**。一覧は「概要 → 確認が必要な設定」に出ます。
 

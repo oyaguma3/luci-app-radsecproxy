@@ -45,22 +45,22 @@ OpenWrt の [radsecproxy](https://github.com/radsecproxy/radsecproxy) を、LuCI
 
 ## 動作環境
 
-- OpenWrt 25.12（25.12.6 で確認）。24.10 以前には対応していません。
+- OpenWrt 25.12（25.12.6 と 25.12.7 で確認）。24.10 以前には対応していません。
 - 公式フィードの `radsecproxy` と `openssl-util`（依存関係として自動でインストールされます）
 
 ### 必要なストレージとメモリ（目安）
 
-性能の低いルーターで使えるかを判断するための、おおよその値です。OpenWrt 25.12.6 を入れた Raspberry Pi 4 での測定値と、公式のパッケージ索引（`mipsel_24kc`。MT7621 系の一般的なルーター）の値をもとにしています。ほかのアーキテクチャでは多少変わります。
+性能の低いルーターで使えるかを判断するための、おおよその値です。OpenWrt 25.12 を入れた Raspberry Pi 4 での測定値と、公式のパッケージ索引（`mipsel_24kc`。MT7621 系の一般的なルーター）の値をもとにしています。ほかのアーキテクチャでは多少変わります。
 
 **ストレージ**（LuCI 自体はインストール済みとします。リリース版のイメージには含まれています）
 
 | パッケージ | ダウンロード | インストール後 |
 |---|---|---|
-| `luci-app-radsecproxy`（+ `luci-i18n-radsecproxy-ja`） | 33 KiB（+ 12 KiB） | 106 KiB（+ 32 KiB） |
-| 依存パッケージ: `radsecproxy`、`libopenssl3`、`libopenssl-conf`、`openssl-util`、`libnettle8` | 約 2.4 MiB | 約 5.9 MiB |
+| `luci-app-radsecproxy`（+ `luci-i18n-radsecproxy-ja`） | 34 KiB（+ 13 KiB） | 113 KiB（+ 34 KiB） |
+| 依存パッケージ: `radsecproxy`、`libopenssl3`、`libopenssl-conf`、`openssl-util`、`libnettle8`、`libgmp10` | 約 2.9 MiB | 約 6.8 MiB |
 
 - 大半を占めるのは `libopenssl3` で、標準のイメージには含まれていません。
-- オーバーレイのファイルシステムがどれだけ圧縮するかによって、空き容量は 3〜6 MiB ほど必要です。パッケージの更新やログの分も含め、余裕を持たせてください。
+- オーバーレイのファイルシステムがどれだけ圧縮するかによって、空き容量は 3〜7 MiB ほど必要です。パッケージの更新やログの分も含め、余裕を持たせてください。
 - フラッシュが 16 MiB の機器は、LuCI を入れた状態だと多くの場合で足りません。32 MiB 以上あれば余裕があります。
 - `/etc/radsecproxy/` に置く証明書、鍵、CSR は、数 KiB しか使いません。
 
@@ -74,9 +74,19 @@ RAM が 128 MiB あれば十分な余裕があります。RAM が 64 MiB しか�
 
 ## インストール
 
-[Releases](https://github.com/oyaguma3/luci-app-radsecproxy/releases) から apk をダウンロードし、ルーターにコピーします。署名のないパッケージなので、`--allow-untrusted` を付けてインストールします。
+[Releases](https://github.com/oyaguma3/luci-app-radsecproxy/releases) から、パソコンに apk をダウンロードします。署名のないパッケージなので、LuCI の「システム → ソフトウェア」からはインストールできません。ルーターにコピーして、SSH でインストールします。
+
+パソコンのターミナル（Windows では PowerShell）で、ダウンロードしたフォルダーに移動して実行します。
 
 ```sh
+scp -O luci-app-radsecproxy-<バージョン>.apk luci-i18n-radsecproxy-ja-<バージョン>.apk root@<ルーターのアドレス>:/tmp/
+ssh root@<ルーターのアドレス>
+```
+
+続けて、ルーターの上で実行します。依存パッケージを取得するため、ルーターがインターネットにつながっている必要があります。
+
+```sh
+cd /tmp
 apk update
 apk add --allow-untrusted ./luci-app-radsecproxy-<バージョン>.apk
 # 日本語訳（任意）
@@ -109,10 +119,19 @@ apk add --allow-untrusted ./luci-i18n-radsecproxy-ja-<バージョン>.apk
 - 値はエスケープされずにシングルクォートで囲まれるので、シングルクォートと改行は使えません。
 - 値はシェルで展開されるので、`*`、`?`、`[` を含む値が、一致するファイル名に置き換わることがあります。実際に置き換わった値は、概要ページで警告します。
 - `StatusServer` はオンとオフだけが使えます（`minimal` と `auto` は使えません）。
-- サービスは radsecproxy をフォアグラウンドで起動します。そのため `LogDestination` は効かず、設定のエラーもシステムログに残りません。代わりに **設定を検証** を使ってください。
+- 起動時の設定エラーは、システムログに残りません。代わりに **設定を検証** を使ってください。
+- 概要ページのログと接続状態は、システムログから読み取っています。`LogDestination` をファイルにすると表示できません。
 - radsecproxy が停止しているときは、設定を適用しても起動せず、設定ファイルも生成し直しません。
 
 ホスト、待ち受けアドレス、書き換える属性などのリスト形式の欄には、LuCI 標準のリスト部品を使っています。一度追加した値は、その場では編集できません。**×**（または Backspace / Delete キー）で削除してから、正しい値を追加し直してください。並べ替えはドラッグでできます。
+
+## セキュリティ
+
+- **この画面の書き込み権限は、root 権限と同じものとして扱ってください。** radsecproxy は root で動き、実行するコマンドや書き込むファイルを設定で指定できます（`dynamicLookupCommand`、`LogDestination` など）。root 以外の LuCI アカウントに `luci-app-radsecproxy` の権限を与える場合、書き込み権限は信頼できる管理者だけに与えてください。読み取り権限があれば、共有鍵を見られます。
+- **OpenWrt を最新に保ってください。** OpenWrt 25.12.7 では、LuCI が使う Web サーバー uhttpd の深刻な問題が修正されています（[GHSA-788h-w5m4-j5xv](https://github.com/openwrt/uhttpd/security/advisories/GHSA-788h-w5m4-j5xv)）。
+- **radsecproxy 1.11.2**（25.12.7 の時点で OpenWrt 25.12 が提供している版）には、新しい版で修正された既知の問題があります。
+  - [GHSA-mf4w-p52g-j253](https://github.com/radsecproxy/radsecproxy/security/advisories/GHSA-mf4w-p52g-j253)（1.11.5 で修正）: `modifyAttribute` を含む書き換えブロックを使っていると、細工されたパケットで radsecproxy が停止することがあります。該当するブロックは、概要ページで警告します。クライアントのホストには、自分の機器のアドレスだけを指定してください。
+  - [CVE-2026-104201](https://github.com/radsecproxy/radsecproxy/security/advisories/GHSA-wj29-mxmc-q98c)（1.11.4 で修正）: 悪意のある上流サーバーが、radsecproxy のメモリを壊せます。回避策はないので、信頼できるサーバーだけに接続してください。
 
 ## ファイルの場所
 

@@ -178,7 +178,7 @@ return common.RadsecView.extend({
 		}).catch((err) => {
 			/* ui.uploadFile rejects when the dialog is cancelled. */
 			if (err?.message && err.message !== _('Upload has been cancelled'))
-				ui.addNotification(null, E('p', err.message), 'error');
+				ui.addNotification(null, E('p', {}, [ err.message ]), 'error');
 		});
 	},
 
@@ -192,7 +192,7 @@ return common.RadsecView.extend({
 			}
 
 			if (res?.error) {
-				ui.addNotification(null, E('p', _('The file was not stored: %s').format(res.error)), 'error');
+				ui.addNotification(null, E('p', {}, [ _('The file was not stored: %s').format(res.error) ]), 'error');
 				return;
 			}
 
@@ -300,7 +300,7 @@ return common.RadsecView.extend({
 			return this.waitKeyJob();
 		}).then(job => this.showJobResult(job)).catch((err) => {
 			ui.hideModal();
-			ui.addNotification(null, E('p', _('The key was not created: %s').format(err.message)), 'error');
+			ui.addNotification(null, E('p', {}, [ _('The key was not created: %s').format(err.message) ]), 'error');
 		}).then(() => this.refresh());
 	},
 
@@ -327,7 +327,7 @@ return common.RadsecView.extend({
 		ui.hideModal();
 
 		if (job?.state === 'failed')
-			ui.addNotification(null, E('p', _('The key was not created: %s').format(job.error)), 'error');
+			ui.addNotification(null, E('p', {}, [ _('The key was not created: %s').format(job.error) ]), 'error');
 	},
 
 	/* Show a CSR with download; key is the new key's path after creation. */
@@ -367,7 +367,7 @@ return common.RadsecView.extend({
 
 		return common.callRemoveFile(path).then((res) => {
 			if (res?.error)
-				ui.addNotification(null, E('p', _('The file was not deleted: %s').format(res.error)), 'error');
+				ui.addNotification(null, E('p', {}, [ _('The file was not deleted: %s').format(res.error) ]), 'error');
 		}).then(() => this.refresh());
 	},
 

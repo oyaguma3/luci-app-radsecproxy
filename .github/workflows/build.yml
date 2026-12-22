@@ -35,7 +35,7 @@ jobs:
         # The package is architecture independent (PKGARCH:=all),
         # so a single SDK architecture is enough.
         release:
-          - 25.12.6
+          - 25.12.7
           - main
 
     steps:

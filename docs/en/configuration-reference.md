@@ -188,7 +188,7 @@ interface only when there is none.
 | Tab | Field | UCI / conf | Notes |
 |---|---|---|---|
 | General | Log level | `LogLevel` | 1–5; default 2 |
-| General | Log destination | `LogDestination` | Ignored according to the radsecproxy documentation, because the service runs with `-f` |
+| General | Log destination | `LogDestination` | `x-syslog:///…` or `file:///…`. With a file, the overview page cannot show the log and the connection states |
 | Listen and Source | Listen (UDP/TCP/TLS/DTLS) | `ListenUDP` / `ListenTCP` / `ListenTLS` / `ListenDTLS` | List, e.g. `*:1812`, `[2001:db8::1]:2083` |
 | Listen and Source | Source (UDP/TCP/TLS/DTLS) | `SourceUDP` / `SourceTCP` / `SourceTLS` / `SourceDTLS` | Local address and port for outgoing connections |
 | Advanced | Loop prevention | `LoopPrevention` | Boolean |
@@ -300,7 +300,6 @@ radsecproxy 1.11 options cannot be set this way, for example:
 
 Also note:
 
-- `LogDestination` has no effect because the service runs with `-f`.
 - As `ServerName` is not available, put the name found in the peer's
   certificate into the server's **Host**. If you use an IP address, the
   certificate must contain it as a subjectAltName.

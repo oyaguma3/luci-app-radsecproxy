@@ -8,6 +8,10 @@
 // certificate directories managed here. Private key contents are never
 // returned.
 //
+// This plugin runs as root, but LuCI users may have fewer rights. Contents of
+// files named in the UCI configuration are therefore returned only for
+// configuration files in the usual places (see viewablePath()).
+//
 // Certificate files are uploaded through cgi-io to one fixed temporary file
 // and then moved by importFile() to CERT_DIR or KEY_DIR, depending on their
 // contents. LuCI sessions thus need no file access to those directories.
@@ -19,7 +23,7 @@
 
 'use strict';
 
-import { access, stat, readfile, writefile, mkdir, rmdir, chmod, glob, popen, lsdir, unlink } from 'fs';
+import { access, stat, readfile, writefile, mkdir, rmdir, chmod, glob, popen, lsdir, unlink, realpath } from 'fs';
 import { cursor } from 'uci';
 import { connect } from 'ubus';
 import { init_enabled, init_action } from 'luci.sys';
@@ -28,6 +32,7 @@ const PROG = '/usr/sbin/radsecproxy';
 const INIT = '/etc/init.d/radsecproxy';
 const UCI_FILE = '/etc/config/radsecproxy';
 const GENERATED_CONF = '/var/etc/radsecproxy.conf';
+const CONF_FILE = '/etc/radsecproxy.conf';
 const BACKUP_DIR = '/etc/radsecproxy/backup';
 const BACKUP_FILE = `${BACKUP_DIR}/radsecproxy.uci.orig`;
 const BASE_DIR = '/etc/radsecproxy';
@@ -390,6 +395,50 @@ function serviceInstance() {
 	};
 }
 
+// Whether the contents of an included file may be shown: only
+// CONF_FILE and files below BASE_DIR, except private keys and the backup.
+// Symbolic links are resolved first.
+function viewablePath(path) {
+	const real = realpath(path);
+
+	if (real == null)
+		return false;
+
+	if (real == CONF_FILE)
+		return true;
+
+	const below = (dir) => index(real, `${realpath(dir) ?? dir}/`) == 0;
+
+	return below(BASE_DIR) && !below(KEY_DIR) && !below(BACKUP_DIR);
+}
+
+// Whether every file included by the generated configuration may be shown.
+// radsecproxy quotes lines of included files in its error messages. Lines
+// that mention Include in an unexpected form count as not viewable.
+function generatedIncludesViewable() {
+	for (let line in split(readfile(GENERATED_CONF) ?? '', '\n')) {
+		if (!match(line, /include/i))
+			continue;
+
+		const m = match(line, /^[[:space:]]*include[[:space:]]+'([^']+)'[[:space:]]*$/i);
+
+		if (!m || match(m[1], /[~{\\]/))
+			return false;
+
+		if (length(filter(glob(m[1]) ?? [], path => !viewablePath(path))))
+			return false;
+	}
+
+	return true;
+}
+
+// Version number of the installed radsecproxy, or null.
+function programVersion() {
+	const m = match(run(`{ ${PROG} -v 2>&1; }`).out, /revision ([0-9]+(\.[0-9]+)+)/);
+
+	return m ? m[1] : null;
+}
+
 // Collect the values of every Include option ("Include" or "include") in
 // every section, in the order the init script would read them.
 function includeOptions() {
@@ -471,10 +520,13 @@ const methods = {
 			const code = p.close();
 			const conf = readLimited(GENERATED_CONF, VALIDATE_MAX_BYTES);
 
+			const viewable = generatedIncludesViewable();
+
 			return {
 				generated,
 				code,
-				output,
+				output: viewable ? output : '',
+				output_hidden: !viewable,
 				conf: conf.content,
 				conf_truncated: conf.truncated
 			};
@@ -488,12 +540,14 @@ const methods = {
 			const generated = fileInfo(GENERATED_CONF);
 			const uci = fileInfo(UCI_FILE);
 
+			const version = programVersion();
+
 			if (!generated.exists)
-				return { generated, uci };
+				return { generated, uci, version };
 
 			const data = readLimited(GENERATED_CONF, VALIDATE_MAX_BYTES);
 
-			return { generated, uci, content: data.content, truncated: data.truncated };
+			return { generated, uci, version, content: data.content, truncated: data.truncated };
 		}
 	},
 
@@ -522,7 +576,8 @@ const methods = {
 		}
 	},
 
-	// Show the files pulled in by Include options, read-only.
+	// Show the files pulled in by Include options, read-only. Files that
+	// are not viewable are only counted.
 	getIncludes: {
 		call: function() {
 			const includes = includeOptions();
@@ -530,8 +585,14 @@ const methods = {
 
 			for (let inc in includes) {
 				inc.files = [];
+				inc.hidden = 0;
 
 				for (let path in sort(glob(inc.pattern) ?? [])) {
+					if (!viewablePath(path)) {
+						inc.hidden++;
+						continue;
+					}
+
 					const info = fileInfo(path);
 
 					if (info.type == 'file' && budget > 0) {

@@ -10,7 +10,7 @@ LUCI_PKGARCH:=all
 LUCI_URL:=https://github.com/oyaguma3/luci-app-radsecproxy
 LUCI_MAINTAINER:=luci-app-radsecproxy project
 
-PKG_VERSION:=0.2.0
+PKG_VERSION:=0.2.1
 PKG_RELEASE:=1
 PKG_LICENSE:=Apache-2.0
 # Give the translation packages (luci-i18n-radsecproxy-*) the same version

@@ -238,13 +238,32 @@ The screens differ between AP models, but the settings are the same.
 Log lines such as `certificate verification failed` point to a certificate
 problem.
 
-**Requests from the APs do not arrive, or are refused**
+**The upstream server is "Connected", but authentication fails (requests from
+the APs do not arrive, or are refused)**
+
+"Connected" only describes the connection between the router and the upstream
+server. It stays "Connected" when something is wrong between the APs and the
+router. When radsecproxy ignores requests from an AP, **Connections and log**
+on **Overview** shows a warning with the sender's address and the reason. The
+warning disappears once you have corrected and applied the settings.
 
 | Cause | What to check |
 |---|---|
-| AP address | Is the source address the APs use for RADIUS inside the **Addresses** you entered? (A management VLAN can make it differ from what you expect.) |
+| AP address | Is the source address the APs use for RADIUS inside the **Addresses** you entered? (A management VLAN can make it differ from what you expect.) If not, correct **Host** on the **Clients** page. |
 | Shared secret mismatch | Do the APs and the router use the same shared secret? |
 | Firewall | If the APs are not in the LAN zone, is UDP 1812/1813 from their zone to the router allowed? |
+
+These log lines help to find the cause (the wording can differ between
+radsecproxy versions):
+
+| Log line | Meaning |
+|---|---|
+| `got packet from wrong or unknown UDP peer <address>, ignoring` | No client is configured for this address |
+| `ignoring request from <client> (<address>), message-authenticator invalid.` | Usually, the shared secret is different |
+
+If there is neither a warning nor such a log line, the requests do not reach
+the router, or the upstream server refuses them. Check the server settings of
+the APs and the firewall; if they are correct, ask the upstream operator.
 
 **The service does not keep running**
 
