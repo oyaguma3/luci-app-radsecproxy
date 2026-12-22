@@ -9,6 +9,7 @@ OpenWrt の [radsecproxy](https://github.com/radsecproxy/radsecproxy) を、LuCI
 **ドキュメント**
 
 - [クイック設定ガイド](quick-setup-guide.md): RADIUS に詳しくない方向け。アクセスポイントを上流の RadSec サーバーにつなぐ構成を、クイック設定で作る手順
+- [参考: Raspberry Pi 4 で試用機を作る](sample-device-setup.md): 試す機器がない方向け。空の microSD カードから OpenWrt の試用機を作り、クイック設定ガイドにつなげる手順の一例
 - [設定リファレンス](configuration-reference.md): radsecproxy を使ったことがある方向け。画面の各項目と radsecproxy.conf の対応、変換の仕組みと制約
 
 ## できること

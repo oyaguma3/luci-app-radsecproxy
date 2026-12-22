@@ -62,6 +62,7 @@ RadSec での接続にあたり、次の点を教えてください。
 
 ### 3.3 OpenWrt の準備
 
+- OpenWrt の機器がまだない場合は、[Raspberry Pi 4 で試用機を作る例](sample-device-setup.md) を参考にしてください。
 - luci-app-radsecproxy をインストールしておきます（[README](README.md) の「インストール」）。
 - **時刻を合わせておきます。** 証明書の有効期間の確認に時刻を使うためです。OpenWrt の「システム → システム」で NTP が有効になっていることを確かめてください。
 

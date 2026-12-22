@@ -12,6 +12,9 @@ on OpenWrt.
 - [Quick Setup guide](docs/en/quick-setup-guide.md): for readers new to
   RADIUS. How to connect access points to upstream RadSec servers with Quick
   Setup.
+- [Example: build a test device with a Raspberry Pi 4](docs/en/sample-device-setup.md):
+  for readers without an OpenWrt device. One way to prepare a test device from
+  an empty microSD card, to continue with the Quick Setup guide.
 - [Configuration reference](docs/en/configuration-reference.md): for readers
   who know radsecproxy. How the fields map to radsecproxy.conf, and how the
   conversion works and where it stops.

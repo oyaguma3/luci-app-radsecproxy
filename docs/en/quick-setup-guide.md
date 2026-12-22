@@ -72,6 +72,8 @@ To connect with RadSec, please tell us:
 
 ### 3.3 Prepare OpenWrt
 
+- If you do not have an OpenWrt device yet, see the
+  [example with a Raspberry Pi 4](sample-device-setup.md).
 - Install luci-app-radsecproxy (see **Installation** in the
   [README](../../README.md)).
 - **Make sure the clock is correct.** Certificates are checked against the
